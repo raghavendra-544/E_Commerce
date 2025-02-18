@@ -4,12 +4,17 @@ import { ShopContext } from "../../Context/ShopContext";
 import { useNavigate } from "react-router-dom";
 import remove_icon from "../Assets/cart_cross_icon.png";
 
-const CartItem = ({ product, quantity, onRemove }) => (
+const CartItem = ({ product, quantity, size, onRemove, onIncrease, onDecrease }) => (
   <div className="cartitems-format cartitems-format-main">
     <img src={product.image} alt={product.name} className="carticon-product-icon" />
     <p>{product.name}</p>
     <p>₹{product.new_price}</p>
-    <button className="cartitems-quantity">{quantity}</button>
+    <p>{size || "N/A"}</p>
+    <div className="cartitems-quantity">
+      <button onClick={onDecrease}>-</button>
+      <span>{quantity}</span>
+      <button onClick={onIncrease}>+</button>
+    </div>
     <p>₹{product.new_price * quantity}</p>
     <img
       className="cartitems-remove-icon"
@@ -22,7 +27,7 @@ const CartItem = ({ product, quantity, onRemove }) => (
 );
 
 const CartItems = () => {
-  const { getTotalCartAmount, cartItems, all_product, removeFromCart, updateShippingFee } = useContext(ShopContext);
+  const { getTotalCartAmount, cartItems, all_product, removeFromCart, deleteFromCart, addToCart, updateShippingFee } = useContext(ShopContext);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [discount, setDiscount] = useState(0);
@@ -41,32 +46,26 @@ const CartItems = () => {
     setLoading(false);
   }, []);
 
-  if (loading) {
-    return <p>Loading your cart...</p>;
-  }
-
-  if (!cartItems || !all_product) {
-    return <p>Cart or product data is missing!</p>;
-  }
+  if (loading) return <p>Loading your cart...</p>;
+  if (!Array.isArray(cartItems) || !Array.isArray(all_product)) return <p>Cart or product data is missing!</p>;
 
   const renderCartItems = () => {
-    return Object.keys(cartItems).map((productId) => {
-      const product = all_product.find((p) => p.id === parseInt(productId));
-      const quantity = cartItems[productId];
-
-      if (quantity > 0 && product) {
-        return (
-          <div key={product.id}>
-            <CartItem
-              product={product}
-              quantity={quantity}
-              onRemove={() => removeFromCart(product.id)}
-            />
-            <hr />
-          </div>
-        );
-      }
-      return null;
+    return cartItems.map((cartItem) => {
+      const product = all_product.find((p) => p.id === parseInt(cartItem.itemId));
+      if (!product) return null;
+      return (
+        <div key={`${cartItem.itemId}-${cartItem.sizeOrAge}`}>
+          <CartItem
+            product={product}
+            quantity={cartItem.quantity}
+            size={cartItem.sizeOrAge}
+            onRemove={() => deleteFromCart(cartItem.itemId, cartItem.sizeOrAge)}
+            onIncrease={() => addToCart(cartItem.itemId, cartItem.sizeOrAge)}
+            onDecrease={() => removeFromCart(cartItem.itemId, cartItem.sizeOrAge)}
+          />
+          <hr />
+        </div>
+      );
     });
   };
 
@@ -77,14 +76,12 @@ const CartItems = () => {
   const handleCouponSelect = (coupon) => {
     setError('');
     setFreeShippingMessage('');
-
-    // Preserve default shipping fee unless changed by a coupon
     const defaultShippingFee = 100;
     let newShippingFee = defaultShippingFee;
     let newDiscount = 0;
 
     if (coupon.code === 'FREESHIP' && cartTotal >= coupon.minAmount) {
-      newShippingFee = 0; // Apply free shipping
+      newShippingFee = 0;
       setFreeShippingMessage('Free shipping applied on orders above ₹999!');
     } else if (coupon.code === 'DISCOUNT10' && cartTotal >= coupon.minAmount) {
       newDiscount = coupon.discount;
@@ -95,20 +92,18 @@ const CartItems = () => {
       return;
     }
 
-    // Apply updated values
     setDiscount(newDiscount);
     setShippingFee(newShippingFee);
-    updateShippingFee(newShippingFee); // Ensure consistency across components
-
+    updateShippingFee(newShippingFee);
     setShowCoupons(false);
   };
 
   const handleProceedToCheckout = () => {
     navigate("/order", {
       state: {
-        cartTotal: discountedTotal, // Ensure discount is applied
-        shippingFee, // Include correct shipping fee
-        finalTotal, // Pass final calculated total
+        cartTotal: discountedTotal,
+        shippingFee,
+        finalTotal,
         cartItems,
       },
     });
@@ -120,13 +115,14 @@ const CartItems = () => {
         <p>Products</p>
         <p>Title</p>
         <p>Price</p>
+        <p>Size</p>
         <p>Quantity</p>
         <p>Total</p>
         <p>Remove</p>
       </div>
       <hr />
       {renderCartItems()}
-      {Object.keys(cartItems).length === 0 || cartTotal === 0 ? (
+      {cartItems.length === 0 || cartTotal === 0 ? (
         <p>Your cart is empty.</p>
       ) : (
         <div className="cartitems-down">
@@ -155,7 +151,6 @@ const CartItems = () => {
             <button onClick={() => setShowCoupons(!showCoupons)}>
               {showCoupons ? 'Hide Coupons' : 'Apply Coupon'}
             </button>
-
             {showCoupons && (
               <div className="coupon-list">
                 {availableCoupons.map((coupon) => (
@@ -170,7 +165,6 @@ const CartItems = () => {
                 ))}
               </div>
             )}
-
             {error && <p style={{ color: 'red' }}>{error}</p>}
             {discount > 0 && <p>Discount Applied: {discount * 100}%</p>}
             {freeShippingMessage && <p>{freeShippingMessage}</p>}

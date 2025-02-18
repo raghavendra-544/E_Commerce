@@ -25,6 +25,7 @@ const AdminOrders = () => {
             }
 
             const data = await response.json();
+            console.log("Fetched Orders:", data);
             setOrders(data.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate)));
         } catch (error) {
             console.error("Error fetching orders:", error);
@@ -89,7 +90,6 @@ const AdminOrders = () => {
         }
     };
 
-    // 🔹 Function to get product image path from assets folder
     const getProductImage = (productId) => {
         return `/assets/products/${productId}.png`;
     };
@@ -134,26 +134,31 @@ const AdminOrders = () => {
                             <h4>Items Ordered:</h4>
                             <div className="order-items-container">
                                 <div className="order-items">
-                                    {order.items.map((item, index) => (
-                                        <div key={index} className="order-item">
-                                            <img 
-                                                src={getProductImage(item.productId)}
-                                                alt={item.name || "Product Image"} 
-                                                className="order-item-image"
-                                                onError={(e) => e.target.src = packageOrderImage} 
-                                            />
-                                            <div className="order-item-details">
-                                                <h5>{item.name}</h5>
-                                                <p><strong>Product ID:</strong> {item.productId || 'N/A'}</p>
-                                                <p><strong>Quantity:</strong> {item.quantity || 1}</p>
-                                                <p><strong>Payment Status: </strong>
-                                                    <span className={order.paymentId ? "paid" : "unpaid"}>
-                                                        {order.paymentId ? "Paid" : "Unpaid"}
-                                                    </span>
-                                                </p>
+                                    {order.items && order.items.length > 0 ? (
+                                        order.items.map((item, index) => (
+                                            <div key={index} className="order-item">
+                                                <img 
+                                                    src={getProductImage(item.productId)}
+                                                    alt={item.name || "Product Image"} 
+                                                    className="order-item-image"
+                                                    onError={(e) => e.target.src = packageOrderImage} 
+                                                />
+                                                <div className="order-item-details">
+                                                    <h5>{item.name}</h5>
+                                                    <p><strong>Product ID:</strong> {item.productId || 'N/A'}</p>
+                                                    <p><strong>Quantity:</strong> {item.quantity || 1}</p>
+                                                    <p><strong>Size/Age:</strong> {item.sizeOrAge || 'N/A'}</p>
+                                                    <p><strong>Payment Status: </strong>
+                                                        <span className={order.paymentId ? "paid" : "unpaid"}>
+                                                            {order.paymentId ? "Paid" : "Unpaid"}
+                                                        </span>
+                                                    </p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
+                                        ))
+                                    ) : (
+                                        <p>No items found in this order.</p>
+                                    )}
                                 </div>
                             </div>
 

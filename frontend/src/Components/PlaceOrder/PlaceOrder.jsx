@@ -11,8 +11,11 @@ const PlaceOrder = () => {
   const navigate = useNavigate();
   const isAuthenticated = localStorage.getItem('auth-token') !== null;
 
-  const { cartTotal = 0, shippingFee = 100, finalTotal = 0 } = location.state || {};
-
+  const {
+    cartTotal = 0,
+    shippingFee = 100,
+    finalTotal = 0,
+  } = location.state || {};
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -84,8 +87,18 @@ const PlaceOrder = () => {
   };
 
   const handlePaymentSuccess = async (razorpayData, orderId) => {
-    const totalItems = Object.values(cartItems).reduce((acc, quantity) => acc + quantity, 0);
-
+    const totalItems = Object.values(cartItems)
+      .filter(item => item && item.quantity)
+      .reduce((acc, item) => acc + item.quantity, 0);
+  
+    const filteredItems = Object.entries(cartItems)
+      .filter(([key, item]) => item && item.quantity) // Remove invalid entries
+      .map(([key, item]) => ({
+        productId: key,
+        quantity: item.quantity,
+        sizeOrAge: item.sizeOrAge || 'N/A',
+      }));
+  
     const orderData = {
       orderId,
       orderDate: new Date().toISOString(),
@@ -93,10 +106,13 @@ const PlaceOrder = () => {
       paymentDate: new Date().toISOString(),
       totalCost: finalTotal,
       totalItems,
-      items: cartItems,
+      items: filteredItems, // Now properly updated at order time
       deliveryInfo: { ...formData }
     };
 
+    console.log("Order Data being sent:", orderData);
+
+  
     try {
       const response = await fetch('http://localhost:3000/saveorder', {
         method: 'POST',
@@ -106,14 +122,14 @@ const PlaceOrder = () => {
         },
         body: JSON.stringify(orderData),
       });
-
+  
       if (!response.ok) {
         const errorMessage = await response.text();
         console.error('Error saving order:', errorMessage);
         alert(`Error saving order: ${errorMessage}`);
         return;
       }
-
+  
       const data = await response.json();
       if (data.success) {
         console.log('Order saved successfully:', data);
@@ -127,6 +143,7 @@ const PlaceOrder = () => {
       alert('Error saving order');
     }
   };
+  
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -165,11 +182,11 @@ const PlaceOrder = () => {
       <div className="place-order-right">
         <div className="cartitems-total">
           <h1>Cart Summary</h1>
-          <p>Total items: {Object.values(cartItems).reduce((acc, quantity) => acc + quantity, 0)}</p>
+          <p>Total items: {Object.values(cartItems).reduce((acc, item) => acc + (item.quantity || 0), 0)}</p>
           <div>
             <div className="cartitems-total-item">
               <p>Subtotal</p>
-              <p>₹{cartTotal}</p>
+              <p>₹{(cartTotal || 0).toFixed(2)}</p>
             </div>
             <hr />
             <div className="cartitems-total-item">
@@ -179,7 +196,7 @@ const PlaceOrder = () => {
             <hr />
             <div className="cartitems-total-item">
               <h3>Total</h3>
-              <h3>₹{finalTotal.toFixed(2)}</h3>
+              <h3>₹{(finalTotal || 0).toFixed(2)}</h3>
             </div>
           </div>
           <button type="submit" disabled={cartTotal === 0 || paymentLoading}>{paymentLoading ? 'Processing Payment...' : 'PROCEED TO PAYMENT'}</button>

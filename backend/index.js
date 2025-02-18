@@ -330,6 +330,7 @@ app.post('/saveorder', async (req, res) => {
     if (!token) {
         return res.status(401).json({ error: "Access denied" });
     }
+
     try {
         const data = jwt.verify(token, process.env.JWT_SECRET);
         const user = await Users.findById(data.id);
@@ -337,35 +338,44 @@ app.post('/saveorder', async (req, res) => {
             return res.status(404).json({ error: "User not found" });
         }
 
-        const formattedItems = Object.entries(items) // Convert to array
-        .filter(([key, value]) => value > 0)    // Remove items with 0 quantity
-        .map(([key, value]) => ({ productId: key, quantity: value })); 
-    
-    const order = new Order({
-        orderId: uuidv4(),  // Generate unique order ID
-        userId: user._id,
-        paymentId,
-        paymentDate,
-        deliveryInfo,
-        totalCost,
-        items: formattedItems,  // Use the formatted array
-    });
-    console.log("Formatted Items:", formattedItems);
+        // Ensure items is an array and map it correctly
+        const formattedItems = Array.isArray(req.body.items) && req.body.items.length > 0
+    ? req.body.items.map(({ productId, quantity, sizeOrAge }) => ({
+        productId,
+        quantity,
+        sizeOrAge: sizeOrAge || 'N/A',
+    }))
+    : [];
+
+            console.log("Received Items:", req.body.items);
+
+        const order = new Order({
+            orderId: uuidv4(), // Generate unique order ID
+            userId: user._id,
+            paymentId,
+            paymentDate,
+            deliveryInfo,
+            totalCost,
+            items: formattedItems, // Use the correctly formatted array
+        });
+
+        console.log("Formatted Items:", formattedItems);
 
         await order.save();
         res.json({ success: true, order });
     } catch (dbError) {
         console.error("MongoDB Error:", dbError.message, dbError.stack);
         return res.status(500).json({ error: "Database error", details: dbError.message });
-    } 
+    }
 });
+
 
 
 // Fetch user's orders without middleware
 app.get('/myorders', async (req, res) => {
     const token = req.header('auth-token');
     if (!token) {
-        return res.status(401).json({ error: 'Access denied' });
+        return res.status(401).json({ error: 'Access denied. No token provided.' });
     }
 
     try {
@@ -380,8 +390,24 @@ app.get('/myorders', async (req, res) => {
         
         res.json(orders);
     } catch (error) {
+        if (error.name === 'TokenExpiredError') {
+            return res.status(401).json({ error: 'Token expired. Please log in again.' });
+        }
         console.error('Error fetching orders:', error);
         res.status(500).json({ error: 'Error fetching orders' });
+    }
+});
+
+app.post('/refresh-token', (req, res) => {
+    const { refreshToken } = req.body;
+    if (!refreshToken) return res.status(403).json({ error: "Refresh Token required" });
+
+    try {
+        const user = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
+        const newAccessToken = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '15m' });
+        res.json({ accessToken: newAccessToken });
+    } catch (error) {
+        return res.status(403).json({ error: "Invalid Refresh Token" });
     }
 });
 
@@ -459,6 +485,7 @@ app.post('/login', async (req, res) => {
     }
 });
 
+// ** Add to Cart **
 app.post('/addtocart', fetchUser, async (req, res) => {
     try {
         const user = await Users.findById(req.user.id);
@@ -470,41 +497,77 @@ app.post('/addtocart', fetchUser, async (req, res) => {
         user.cartData[itemId] = (user.cartData[itemId] || 0) + 1;
 
         await user.save();
-        res.json({ success: true });
+        res.json({ success: true, cartData: user.cartData });
     } catch (error) {
+        console.error("Error adding to cart:", error);
         res.status(500).json({ error: "Error adding to cart" });
     }
 });
 
-// Remove from Cart Endpoint
+// ** Remove from Cart (Decrease Quantity) **
 app.post('/removefromcart', fetchUser, async (req, res) => {
     try {
         const user = await Users.findById(req.user.id);
         if (!user) {
             return res.status(404).json({ error: "User not found" });
         }
+
         if (user.cartData[req.body.itemId] > 0) {
             user.cartData[req.body.itemId] -= 1;
+            if (user.cartData[req.body.itemId] === 0) {
+                delete user.cartData[req.body.itemId]; // Remove item if quantity reaches 0
+            }
             await user.save();
         }
-        res.json({ success: true });
+        res.json({ success: true, cartData: user.cartData });
     } catch (error) {
+        console.error("Error removing from cart:", error);
         res.status(500).json({ error: "Error removing from cart" });
     }
 });
 
-// GET cart data for a logged-in user
+// ** Delete Item from Cart Completely **
+app.post('/deletefromcart', fetchUser, async (req, res) => {
+    try {
+        const user = await Users.findById(req.user.id);
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        if (user.cartData[req.body.itemId]) {
+            delete user.cartData[req.body.itemId]; // Completely remove item
+            await user.save();
+        }
+
+        res.json({ success: true, message: "Product deleted from cart", cartData: user.cartData });
+    } catch (error) {
+        console.error("Error deleting from cart:", error);
+        res.status(500).json({ error: "Error deleting product from cart" });
+    }
+});
+
+// ** Get User's Cart **
 app.post('/getcart', fetchUser, async (req, res) => {
     try {
         const user = await Users.findById(req.user.id);
         if (!user) {
             return res.status(404).json({ error: "User not found" });
         }
-        res.json(user.cartData); // Send cart data back to frontend
+
+        // Ensure cartData is an object; otherwise, return an empty array
+        const cartData = user.cartData || {};
+        const cartItemsArray = Object.keys(cartData).map(itemId => ({
+            itemId,
+            quantity: cartData[itemId]
+        }));
+
+        res.json({ cartItems: cartItemsArray }); // ✅ Always returns an array
     } catch (error) {
+        console.error("Error fetching cart:", error);
         res.status(500).json({ error: "Error fetching cart" });
     }
 });
+
 
 // Start Server
 app.listen(port, () => {
