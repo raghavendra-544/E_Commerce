@@ -7,6 +7,7 @@ const cors = require("cors");
 const Razorpay = require("razorpay");
 require("dotenv").config();
 const { v4: uuidv4 } = require('uuid'); // Import UUID for unique order IDs
+const bcrypt = require('bcrypt');
 
 
 const app = express();
@@ -193,14 +194,51 @@ app.get('/newcollections', async (req, res) => {
 // Popular in Women Endpoint
 app.get('/popularinwomen', async (req, res) => {
     try {
-        const products = await Product.find({ category: "women" });
-        const popularInWomen = products.slice(0, 4);
+        // Fetch random products from the 'women' category
+        const popularInWomen = await Product.aggregate([
+            { $match: { category: "women" } }, // Filter by category
+            { $sample: { size: 4 } } // Randomly select 4 products
+        ]);
+        
         res.json(popularInWomen);
-        console.log("PopularinWomen Fetched");
+        console.log("Random Popular in Women Fetched");
     } catch (error) {
         res.status(500).json({ error: "Error fetching popular items" });
     }
 });
+
+// Popular in Men Endpoint
+app.get('/popularinmen', async (req, res) => {
+    try {
+        // Fetch 4 random products from the 'men' category
+        const popularInMen = await Product.aggregate([
+            { $match: { category: "men" } },  // Filter by category
+            { $sample: { size: 4 } }  // Randomly select 4 products
+        ]);
+        
+        res.json(popularInMen);
+        console.log("Random Popular in Men Fetched");
+    } catch (error) {
+        res.status(500).json({ error: "Error fetching popular items in Men" });
+    }
+});
+
+// Popular in Kids Endpoint
+app.get('/popularinkids', async (req, res) => {
+    try {
+        // Fetch 4 random products from the 'kid' category
+        const popularInKids = await Product.aggregate([
+            { $match: { category: "kid" } },  // Filter by category
+            { $sample: { size: 4 } }  // Randomly select 4 products
+        ]);
+
+        res.json(popularInKids);
+        console.log("Random Popular in Kids Fetched");
+    } catch (error) {
+        res.status(500).json({ error: "Error fetching popular items in Kids" });
+    }
+});
+
 
 // Razorpay Setup
 const razorpay = new Razorpay({
@@ -351,22 +389,44 @@ app.get('/myorders', async (req, res) => {
 // Signup Endpoint
 app.post('/signup', async (req, res) => {
     try {
-        const existingUser = await Users.findOne({ email: req.body.email });
+        const { username, email, password } = req.body;
+
+        // Check if email is already registered
+        const existingUser = await Users.findOne({ email });
         if (existingUser) {
             return res.status(400).json({ error: "User already exists" });
         }
+
+        // Validate email format (Gmail restriction)
+        if (!email.endsWith("@gmail.com")) {
+            return res.status(400).json({ error: "Only Gmail addresses are allowed." });
+        }
+
+        // Validate password length
+        if (password.length < 6) {
+            return res.status(400).json({ error: "Password must be at least 6 characters long." });
+        }
+
+        // Hash password
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        // Initialize cartData
         let cart = {};
         for (let i = 0; i < 300; i++) cart[i] = 0;
 
+        // Create and save new user
         const user = new Users({
-            name: req.body.username,
-            email: req.body.email,
-            password: req.body.password,
+            name: username,
+            email: email,
+            password: hashedPassword, // Store hashed password
             cartData: cart,
         });
 
         await user.save();
-        const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET);
+
+        // Generate JWT Token with Expiry
+        const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
         res.json({ success: true, token });
     } catch (error) {
         res.status(500).json({ error: "Error during signup" });
@@ -376,13 +436,24 @@ app.post('/signup', async (req, res) => {
 // Login Endpoint
 app.post('/login', async (req, res) => {
     try {
-        const user = await Users.findOne({ email: req.body.email });
-        if (user && req.body.password === user.password) {
-            const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET);
-            res.json({ success: true, token });
-        } else {
-            res.status(400).json({ error: "Invalid email or password" });
+        const { email, password } = req.body;
+
+        // Find user in database
+        const user = await Users.findOne({ email });
+        if (!user) {
+            return res.status(400).json({ error: "User not found. Please sign up." });
         }
+
+        // Compare password with hashed password in DB
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+        if (!isPasswordValid) {
+            return res.status(400).json({ error: "Incorrect password. Try again." });
+        }
+
+        // Generate JWT Token with Expiry
+        const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
+        res.json({ success: true, token });
     } catch (error) {
         res.status(500).json({ error: "Error during login" });
     }

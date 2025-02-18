@@ -4,7 +4,7 @@
     align-items: center;
     gap: 10px;
     height: 90vh;
-    margin: 0 15px; /* Adjust margins for better screen fit */
+    margin: 0 15px 170px; /* Increased bottom margin */
 }
 
 .popular h1 {
@@ -23,14 +23,15 @@
 .popular-item {
     margin-top: 50px;
     display: flex;
-    gap: 40px; /* Increased gap between items */
+    gap: 40px;
+    margin-bottom: 180px; /* Increased bottom margin */
 }
 
 /* Adjustments for screens from 1280px to 800px */
 @media(max-width:1280px) {
     .popular {
         height: 70vh;
-        margin: 40px 20px 40px 20px; /* Added 20px more to top and bottom margins */
+        margin: 40px 20px 180px 20px; /* Increased bottom margin */
     }
     .popular h1 {
         font-size: 40px;
@@ -40,84 +41,119 @@
         height: 4px;
     }
     .popular-item {
-        gap: 30px; /* Increased gap */
+        gap: 30px;
         margin-top: 30px;
+        margin-bottom: 170px; /* Increased bottom spacing */
     }
 }
-
 
 /* Adjustments for screens from 800px to 500px */
 @media(max-width:800px) and (min-width:500px) {
     .popular {
-        height: 60vh; /* Increased height for more space */
-        width: 95%;  /* Increased width to take up more space */
-        margin: 0 auto; /* Center the content */
+        height: 60vh;
+        width: 95%;
+        margin: 0 auto 190px; /* Increased bottom margin */
     }
     .popular h1 {
-        font-size: 32px; /* Slightly increased font size */
+        font-size: 32px;
     }
     .popular hr {
-        width: 140px; /* Increased width for a balanced look */
+        width: 140px;
         height: 4px;
     }
     .popular-item {
-        gap: 25px; /* Increased gap for a more spacious layout */
+        gap: 25px;
         margin-top: 25px;
         width: 100%;
-        margin: 0 auto; /* Center the items */
+        margin: 0 auto;
+        margin-bottom: 170px; /* Increased bottom spacing */
     }
 }
 
 /* Adjustments for screens under 800px */
 @media(max-width:800px) {
     .popular {
-        height: auto; /* Let the height adjust based on content */
-        width: 100%; /* Use 100% width to take up the available space */
-        margin: 0 10px; /* Reduce margin for smaller screens */
+        height: auto;
+        width: 100%;
+        margin: 0 10px 200px; /* Increased bottom margin */
     }
     .popular h1 {
-        font-size: 26px; /* Adjusted font size */
+        font-size: 26px;
     }
     .popular hr {
-        width: 120px; /* Reduced width */
+        width: 120px;
         height: 4px;
     }
     .popular-item {
-        gap: 5px; /* Reduced gap between items to 5px */
+        gap: 10px;
         margin-top: 20px;
         display: flex;
-        justify-content: center; /* Align items to the left */
+        justify-content: center;
         width: 100%;
-        margin: 0 auto; /* Center the items */
+        margin: 0 auto;
+        margin-bottom: 180px; /* More bottom space */
     }
     .popular-item img {
-        width: 100%; /* Allow the image to resize relative to the container */
-        max-width: 180px; /* Set max width for image */
-        height: auto; /* Maintain aspect ratio */
-        margin-right: 20px; /* Space between the image and content */
+        width: 100%;
+        max-width: 180px;
+        height: auto;
+        margin-right: 20px;
     }
 }
-
 
 /* Adjustments for screens under 500px */
 @media(max-width:500px) {
     .popular {
-        height: auto; /* Let the height adjust based on content */
-        width: 95%; /* Increased width to make it wider on small screens */
-        margin: 0 10px; /* Adjust margin for better fit */
+        height: auto;
+        width: 95%;
+        margin: 0 10px 210px; /* Increased bottom margin */
     }
     .popular h1 {
-        font-size: 24px; /* Adjust font size */
+        font-size: 24px;
     }
     .popular hr {
-        width: 100px; /* Further reduced width */
+        width: 100px;
         height: 3px;
     }
     .popular-item {
         display: grid;
-        grid-template-columns: 1fr 1fr; /* Grid layout for two columns */
-        gap: 25px; /* Increased gap for better spacing */
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
         width: 100%;
-        margin: 0 auto; /* Center the items */
+        margin: 0 auto;
+        margin-bottom: 190px; /* Increased bottom space */
     }
+}
+.popular-menu {
+    display: flex; /* Use flexbox to display menu items in a row */
+    justify-content: center; /* Center the menu items */
+    align-items: center; /* Vertically center the items */
+    list-style: none; /* Remove bullet points */
+    padding: 0;
+    margin: 0;
+    gap: 40px; /* Space between each menu item */
+}
+
+.popular-menu li {
+    cursor: pointer;
+}
+
+.popular-menu li a {
+    text-decoration: none;
+    color: gray;
+    font-size: 18px;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.popular-menu li a:hover {
+    color: black;
+}
+
+.popular-menu li hr {
+    width: 100%;
+    height: 4px;
+    background-color: #252525;
+    margin-top: 5px;
+    border-radius: 5px;
 }

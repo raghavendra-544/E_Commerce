@@ -1,27 +1,41 @@
-import React, { useEffect, useState } from 'react'
-import './NewCollections.css'
-import Item from '../Item/Item'
+import React, { useEffect, useState } from 'react';
+import './NewCollections.css';
+import Item from '../Item/Item';
+
 const NewCollections = () => {
+  const [new_collection, setNew_collection] = useState([]);
 
-  const [new_collection,setNew_collection] = useState([]);
-
-  useEffect(()=>{
+  useEffect(() => {
     fetch('http://localhost:3000/newcollections')
-    .then((response)=>response.json())
-  .then((data)=>setNew_collection(data));
-  },[])
+      .then((response) => response.json())
+      .then((data) => {
+        // Assuming each item has a 'date' field. Sort by date descending
+        const sortedData = data.sort((a, b) => new Date(b.date) - new Date(a.date));
+        setNew_collection(sortedData);
+      });
+  }, []);
 
   return (
-    <div className='new-collections'>
-        <h1>NEW COLLECTIONS</h1>
-        <hr />
-        <div className="collections">
-            {new_collection && new_collection.map((item,i)=>{
-                return <Item key={i} id={item.id} name={item.name} image={item.image} new_price={item.new_price} old_price={item.old_price}/>
-            })}
-        </div>
+    <div className="new-collections">
+      <h1>LATEST COLLECTIONS</h1>
+      <hr />
+      <div className="collections">
+        {new_collection &&
+          new_collection.map((item, i) => {
+            return (
+              <Item
+                key={i}
+                id={item.id}
+                name={item.name}
+                image={item.image}
+                new_price={item.new_price}
+                old_price={item.old_price}
+              />
+            );
+          })}
+      </div>
     </div>
-  )
-}
+  );
+};
 
-export default NewCollections
+export default NewCollections;
