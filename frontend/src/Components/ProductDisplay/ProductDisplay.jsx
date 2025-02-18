@@ -1,4 +1,3 @@
-// ProductDisplay.js
 import React, { useState, useContext } from 'react';
 import './ProductDisplay.css';
 import star_icon from "../Assets/star_icon.png";
@@ -10,19 +9,29 @@ const ProductDisplay = (props) => {
     const { addToCart } = useContext(ShopContext) || {};
     
     const [selectedSize, setSelectedSize] = useState(""); // Manage selected size
+    const [selectedAge, setSelectedAge] = useState(""); // Manage selected age for Kids section
 
     // Handle size selection
     const handleSizeSelect = (size) => {
         setSelectedSize(size); // Set selected size
     };
 
+    // Handle age selection for kids
+    const handleAgeSelect = (age) => {
+        setSelectedAge(age); // Set selected age
+    };
+
     const handleAddToCart = () => {
-        if (!selectedSize) {
-            alert("Please select a size before adding to the cart.");
+        if ((product && product.category === "kid" && !selectedAge) || (product && product.category !== "kid" && !selectedSize)) {
+            alert("Please select a size or age before adding to the cart.");
             return;
         }
-        addToCart(product && product.id, selectedSize); // Add to cart with selected size
+        const sizeOrAge = selectedAge || selectedSize; // Choose either size or age
+        addToCart(product && product.id, sizeOrAge); // Add to cart with selected size/age
     };
+
+    // Check if the product is a kid's product
+    const isKidsProduct = product && product.category === "kid";
 
     return (
         <div className='productdisplay'>
@@ -54,22 +63,45 @@ const ProductDisplay = (props) => {
                 <div className="productdisplay-right-description">
                     A lightweight, usually knitted, pullover shirt, close-fitting and with a round neckline and short sleeves, worn as an undershirt or outer garment.
                 </div>
-                <div className="productdisplay-right-size">
-                    <h1>Select Size</h1>
-                    <div className="productdisplay-right-sizes">
-                        {["S", "M", "L", "XL", "XXL"].map(size => (
-                            <div 
-                                key={size} 
-                                className={`size-option ${selectedSize === size ? "selected" : ""}`} 
-                                onClick={() => handleSizeSelect(size)}
-                            >
-                                {size}
-                            </div>
-                        ))}
+
+                {/* Conditionally Render Size or Age Selection */}
+                {isKidsProduct ? (
+                    // Age selection for Kids products
+                    <div className="productdisplay-right-age">
+                        <h1>Select Age</h1>
+                        <div className="productdisplay-right-ages">
+                            {["2-4 years", "4-6 years", "6-8 years", "8-10 years", "10-12 years"].map(age => (
+                                <div 
+                                    key={age} 
+                                    className={`age-option ${selectedAge === age ? "selected" : ""}`} 
+                                    onClick={() => handleAgeSelect(age)}
+                                >
+                                    {age}
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                ) : (
+                    // Size selection for non-Kids products
+                    <div className="productdisplay-right-size">
+                        <h1>Select Size</h1>
+                        <div className="productdisplay-right-sizes">
+                            {["S", "M", "L", "XL", "XXL"].map(size => (
+                                <div 
+                                    key={size} 
+                                    className={`size-option ${selectedSize === size ? "selected" : ""}`} 
+                                    onClick={() => handleSizeSelect(size)}
+                                >
+                                    {size}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+                <br></br>
+
                 <button onClick={handleAddToCart}>ADD TO CART</button>
-                <p className='productdisplay-right-category'><span>Category :</span>Women, T-shirt, Crop Top</p>
+                <p className='productdisplay-right-category'><span>Category :</span>{product && product.category}</p>
                 <p className='productdisplay-right-category'><span>Tags :</span>Modern, Latest</p>
             </div>
         </div>

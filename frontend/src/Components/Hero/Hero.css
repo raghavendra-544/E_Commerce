@@ -111,6 +111,7 @@
 @media(max-width:800px) {
     .hero-left {
         padding-left: 30px;
+        margin-top: -120px; /* Reduced top margin by 120px in total */
     }
     .hero-left h2 {
         font-size: 16px;
@@ -129,12 +130,15 @@
     .hero-right img {
         width: 300px;
     }
+    .hero {
+        margin-bottom: -80px; /* Reduced bottom margin by 80px */
+    }
 }
 
 @media(max-width:500px) {
     .hero {
         flex-direction: column;
-        margin-bottom: -30px; /* Reduced bottom margin */
+        margin-bottom: -70px; /* Reduced bottom margin by 40px more */
         height: 90vh; /* Reduced overall height */
     }
     .hero-right {
@@ -155,4 +159,5 @@
         font-size: 11px; /* Smaller font size */
     }
 }
+
 

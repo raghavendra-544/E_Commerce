@@ -126,6 +126,48 @@
     font-weight: 600;
 }
 
+/* Styling for the age options container */
+.productdisplay-right-ages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px; /* Space between the options */
+    margin-top: 20px;
+}
+
+/* Individual age options with rounded corners */
+.productdisplay-right-ages div {
+    padding: 10px 20px;
+    border-radius: 25px; /* Rounded corners */
+    border: 1px solid #888; /* Light gray border */
+    background-color: #fff; /* White background */
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s ease; /* Smooth transition for hover and active states */
+}
+
+/* Hover effect for age options */
+.productdisplay-right-ages div:hover {
+    background: #f0f0f0; /* Light gray background on hover */
+    border-color: #ff4141; /* Red border on hover */
+    transform: scale(1.05); /* Slight scale-up effect */
+}
+
+/* Selected age option with red background */
+.productdisplay-right-ages div.selected {
+    background: #ff4141; /* Red background for selected option */
+    color: white; /* White text */
+    border-color: #ff4141; /* Red border */
+}
+
+/* Active state (optional) */
+.productdisplay-right-ages div:active {
+    background: #ff4141; /* Red background on click */
+    color: white;
+    border-color: #ff4141;
+}
+
+
 @media(max-width:1280px) {
     .productdisplay {
         margin: 0px 60px;

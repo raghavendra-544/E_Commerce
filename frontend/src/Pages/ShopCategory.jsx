@@ -63,7 +63,6 @@ const ShopCategory = (props) => {
             <option value="priceHighToLow">Price: High to Low</option>
             <option value="newCollections">Latest</option>  {/* Updated value */}
           </select>
-          <img src={dropdown_icon} alt="" />
         </div>
       </div>
 

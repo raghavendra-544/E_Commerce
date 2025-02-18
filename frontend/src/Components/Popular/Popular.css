@@ -31,7 +31,7 @@
 @media(max-width:1280px) {
     .popular {
         height: 70vh;
-        margin: 40px 20px 180px 20px; /* Increased bottom margin */
+        margin: 70px 20px 195px 20px; /* Increased bottom margin by 40px */
     }
     .popular h1 {
         font-size: 40px;
@@ -42,31 +42,49 @@
     }
     .popular-item {
         gap: 30px;
-        margin-top: 30px;
-        margin-bottom: 170px; /* Increased bottom spacing */
+        margin-top: 60px; /* Increased top gap by 20px */
+        margin-bottom: 185px; /* Increased bottom gap by 40px */
     }
 }
 
-/* Adjustments for screens from 800px to 500px */
-@media(max-width:800px) and (min-width:500px) {
+
+/* Adjustments for screens from 1200px to 1000px */
+@media(max-width:1200px) and (min-width:1000px) {
     .popular {
-        height: 60vh;
-        width: 95%;
-        margin: 0 auto 190px; /* Increased bottom margin */
+        height: 70vh;
+        margin: 20px 20px 80px 20px; /* Reduced bottom margin by 20px more */
     }
     .popular h1 {
-        font-size: 32px;
+        font-size: 38px; /* Adjust font size for this screen size */
     }
     .popular hr {
-        width: 140px;
+        width: 150px; /* Adjust width */
         height: 4px;
     }
     .popular-item {
-        gap: 25px;
-        margin-top: 25px;
-        width: 100%;
-        margin: 0 auto;
-        margin-bottom: 170px; /* Increased bottom spacing */
+        gap: 30px;
+        margin-top: -10px; /* Reduced top gap by 20px more */
+        margin-bottom: 70px; /* Reduced bottom gap by 20px more */
+    }
+}
+
+/* Adjustments for screens from 1000px to 800px */
+@media(max-width:1000px) and (min-width:800px) {
+    .popular {
+        height: 60vh;
+        margin: 20px 20px 150px 20px; /* Reduced top margin by 40px and bottom margin by 40px */
+    }
+    .popular h1 {
+        font-size: 36px; /* Adjust font size for this screen size */
+    }
+    .popular hr {
+        width: 140px; /* Adjust width */
+        height: 4px;
+    }
+    .popular-item {
+        gap: 30px;
+        margin-top: 15px; /* Reduced top gap by 40px */
+        margin-bottom: 140px; /* Reduced bottom gap by 40px */
     }
 }
 
@@ -75,7 +93,7 @@
     .popular {
         height: auto;
         width: 100%;
-        margin: 0 10px 200px; /* Increased bottom margin */
+        margin: 0 10px 80px; /* Reduced bottom margin */
     }
     .popular h1 {
         font-size: 26px;
@@ -86,12 +104,12 @@
     }
     .popular-item {
         gap: 10px;
-        margin-top: 20px;
+        margin-top: -140px; /* Reduced top margin by 50px more */
         display: flex;
         justify-content: center;
         width: 100%;
         margin: 0 auto;
-        margin-bottom: 180px; /* More bottom space */
+        margin-bottom: -20px; /* Reduced bottom margin by 80px more */
     }
     .popular-item img {
         width: 100%;
@@ -101,12 +119,13 @@
     }
 }
 
+
 /* Adjustments for screens under 500px */
 @media(max-width:500px) {
     .popular {
         height: auto;
         width: 95%;
-        margin: 0 10px 210px; /* Increased bottom margin */
+        margin: 0 10px 0; /* Reduced bottom margin by 100px more */
     }
     .popular h1 {
         font-size: 24px;
@@ -121,9 +140,11 @@
         gap: 30px;
         width: 100%;
         margin: 0 auto;
-        margin-bottom: 190px; /* Increased bottom space */
+        margin-bottom: -10px; /* Reduced bottom space by 100px more */
     }
 }
+
+
 .popular-menu {
     display: flex; /* Use flexbox to display menu items in a row */
     justify-content: center; /* Center the menu items */

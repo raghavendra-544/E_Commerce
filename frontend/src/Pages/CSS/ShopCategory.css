@@ -16,6 +16,27 @@
     border-radius: 40px;
     border: 1px solid #888;
     cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.3s ease;
+}
+
+.shopcategory-sort select {
+    border: none;
+    font-size: 14px;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+    width: 150px;
+}
+
+.shopcategory-sort img {
+    margin-left: 10px;
+    width: 16px;
+    height: auto;
 }
 
 .shopcategory-indexSort p span {
@@ -144,10 +165,33 @@
         height: 40px;
         font-size: 13px;
     }
+
+    .shopcategory-sort select {
+        font-size: 12px;
+        width: 130px; /* Adjusted width */
+    }
+
+    .shopcategory-sort img {
+        width: 14px; /* Adjusted icon size */
+    }
 }
 
 @media(max-width:500px) {
     .shopcategory-products {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .shopcategory-sort {
+        padding: 8px 16px;
+        font-size: 12px;
+    }
+
+    .shopcategory-sort select {
+        font-size: 12px;
+        width: 120px;
+    }
+
+    .shopcategory-sort img {
+        width: 12px; /* Adjusted icon size */
     }
 }
