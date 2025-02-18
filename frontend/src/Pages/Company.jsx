@@ -3,7 +3,7 @@ import '../Pages/CSS/Company.css'
 const Company = () => {
     return (
       <div>
-        <h1 className="text-2xl font-bold">Company</h1>
+       <center> <h1 className="text-2xl font-bold">Company</h1></center>
         <p>This section provides insights into FashionMart as a brand, its mission, and its operations.</p>
         <ul className="list-disc pl-6">
           <li><strong>About Us:</strong> Learn about FashionMart's history, values, and commitment to fashion.</li>

@@ -2,7 +2,7 @@
 const Contact = () => {
     return (
       <div>
-        <h1 className="text-2xl font-bold">Contact</h1>
+        <center><h1 className="text-2xl font-bold">Contact</h1></center>
         <p>How customers and businesses can reach FashionMart for inquiries and support.</p>
         <ul className="list-disc pl-6">
           <li><strong>Customer Support:</strong> Assistance with orders, returns, and product queries.</li>
