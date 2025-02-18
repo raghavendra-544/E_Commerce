@@ -22,25 +22,33 @@ const CartItem = ({ product, quantity, onRemove }) => (
 );
 
 const CartItems = () => {
-  const { getTotalCartAmount, cartItems, all_product, removeFromCart } = useContext(ShopContext);
+  const { getTotalCartAmount, cartItems, all_product, removeFromCart, updateShippingFee } = useContext(ShopContext);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [discount, setDiscount] = useState(0);
+  const [error, setError] = useState('');
+  const [showCoupons, setShowCoupons] = useState(false);
+  const [shippingFee, setShippingFee] = useState(100);
+  const [freeShippingMessage, setFreeShippingMessage] = useState('');
+
+  const availableCoupons = [
+    { code: 'DISCOUNT10', discount: 0.10, minAmount: 2000, description: '10% off on orders above ₹2000' },
+    { code: 'DISCOUNT15', discount: 0.15, minAmount: 5000, description: '15% off on orders above ₹5000' },
+    { code: 'FREESHIP', discount: 0, minAmount: 999, description: 'Free shipping on orders above ₹999' },
+  ];
 
   useEffect(() => {
-    setLoading(false); // Set loading to false when the component is mounted
+    setLoading(false);
   }, []);
 
-  // Display loading text while data is being fetched
   if (loading) {
     return <p>Loading your cart...</p>;
   }
 
-  // Display error if cart data is missing
   if (!cartItems || !all_product) {
     return <p>Cart or product data is missing!</p>;
   }
 
-  // Render cart items
   const renderCartItems = () => {
     return Object.keys(cartItems).map((productId) => {
       const product = all_product.find((p) => p.id === parseInt(productId));
@@ -52,7 +60,7 @@ const CartItems = () => {
             <CartItem
               product={product}
               quantity={quantity}
-              onRemove={() => removeFromCart(product.id)} // Remove item from cart
+              onRemove={() => removeFromCart(product.id)}
             />
             <hr />
           </div>
@@ -63,10 +71,47 @@ const CartItems = () => {
   };
 
   const cartTotal = getTotalCartAmount();
+  const discountedTotal = cartTotal - cartTotal * discount;
+  const finalTotal = discountedTotal + shippingFee;
 
-  // Proceed to checkout when button is clicked
+  const handleCouponSelect = (coupon) => {
+    setError('');
+    setFreeShippingMessage('');
+
+    // Preserve default shipping fee unless changed by a coupon
+    const defaultShippingFee = 100;
+    let newShippingFee = defaultShippingFee;
+    let newDiscount = 0;
+
+    if (coupon.code === 'FREESHIP' && cartTotal >= coupon.minAmount) {
+      newShippingFee = 0; // Apply free shipping
+      setFreeShippingMessage('Free shipping applied on orders above ₹999!');
+    } else if (coupon.code === 'DISCOUNT10' && cartTotal >= coupon.minAmount) {
+      newDiscount = coupon.discount;
+    } else if (coupon.code === 'DISCOUNT15' && cartTotal >= coupon.minAmount) {
+      newDiscount = coupon.discount;
+    } else {
+      setError('Invalid coupon or conditions not met.');
+      return;
+    }
+
+    // Apply updated values
+    setDiscount(newDiscount);
+    setShippingFee(newShippingFee);
+    updateShippingFee(newShippingFee); // Ensure consistency across components
+
+    setShowCoupons(false);
+  };
+
   const handleProceedToCheckout = () => {
-    navigate("/order", { state: { cartTotal, cartItems } });
+    navigate("/order", {
+      state: {
+        cartTotal: discountedTotal, // Ensure discount is applied
+        shippingFee, // Include correct shipping fee
+        finalTotal, // Pass final calculated total
+        cartItems,
+      },
+    });
   };
 
   return (
@@ -90,27 +135,45 @@ const CartItems = () => {
             <div>
               <div className="cartitems-total-item">
                 <p>Subtotal</p>
-                <p>₹{cartTotal}</p>
+                <p>₹{discountedTotal.toFixed(2)}</p>
               </div>
               <hr />
               <div className="cartitems-total-item">
                 <p>Shipping Fee</p>
-                <p>₹{cartTotal === 0 ? 0 : 50}</p>
+                <p>₹{shippingFee}</p>
               </div>
               <hr />
               <div className="cartitems-total-item">
                 <h3>Total</h3>
-                <h3>₹{cartTotal === 0 ? 0 : cartTotal + 50}</h3>
+                <h3>₹{finalTotal.toFixed(2)}</h3>
               </div>
             </div>
             <button onClick={handleProceedToCheckout}>PROCEED TO CHECKOUT</button>
           </div>
           <div className="cartitems-promocode">
-            <p>If you have a promo code, enter it here</p>
-            <div className="cartitems-promobox">
-              <input type="text" placeholder="Promo code" />
-              <button>Submit</button>
-            </div>
+            <p>If you have a promo code, click to select one</p>
+            <button onClick={() => setShowCoupons(!showCoupons)}>
+              {showCoupons ? 'Hide Coupons' : 'Apply Coupon'}
+            </button>
+
+            {showCoupons && (
+              <div className="coupon-list">
+                {availableCoupons.map((coupon) => (
+                  <div
+                    key={coupon.code}
+                    className="coupon-item"
+                    onClick={() => handleCouponSelect(coupon)}
+                  >
+                    <p>{coupon.description}</p>
+                    <p>Use Code: <strong>{coupon.code}</strong></p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {error && <p style={{ color: 'red' }}>{error}</p>}
+            {discount > 0 && <p>Discount Applied: {discount * 100}%</p>}
+            {freeShippingMessage && <p>{freeShippingMessage}</p>}
           </div>
         </div>
       )}

@@ -2,123 +2,129 @@ import React, { createContext, useEffect, useState } from "react";
 
 export const ShopContext = createContext(null);
 
-const getDefaultCart = () => {
+const getDefaultCart = (products) => {
     let cart = {};
-    for (let index = 0; index < 300 + 1; index++) {
-        cart[index] = 0; // Initialize with 0 quantity for each product ID
-    }
+    products?.forEach((product) => {
+        cart[product.id] = 0; // Initialize cart with each product ID set to 0
+    });
     return cart;
 };
 
-const ShopContextProvider = (props) => {
-    const [all_product, setAll_Product] = useState([]); // All products data
-    const [cartItems, setCartItems] = useState(getDefaultCart()); // Cart items data
+const ShopContextProvider = ({ children }) => {
+    const [all_product, setAll_Product] = useState([]); // Stores all product data
+    const [cartItems, setCartItems] = useState({}); // Stores cart items
+    const [shippingFee, setShippingFee] = useState(100); // Default shipping fee
 
+    // Function to update shipping fee
+    const updateShippingFee = (fee) => {
+        setShippingFee(fee);
+    };
+
+    // Fetch products and cart data on component mount
     useEffect(() => {
-        // Fetch all products data on initial render
-        fetch('http://localhost:3000/allproducts')
-            .then((response) => response.json())
-            .then((data) => setAll_Product(data));
+        const fetchProductsAndCart = async () => {
+            try {
+                const productResponse = await fetch("http://localhost:3000/allproducts");
+                const productData = await productResponse.json();
+                setAll_Product(productData);
 
-        // If a user is logged in, fetch their cart data
-        if (localStorage.getItem('auth-token')) {
-            fetch('http://localhost:3000/getcart', {
-                method: 'POST',
-                headers: {
-                    Accept: 'application/form-data',
-                    'auth-token': localStorage.getItem('auth-token'),
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({}), // Empty body for getting cart data
-            })
-                .then((response) => response.json())
-                .then((data) => setCartItems(data));
-        }
-    }, []); // Runs once on component mount
+                // Initialize cart after fetching products
+                setCartItems(getDefaultCart(productData));
 
-    // Add item to the cart
-    const addToCart = (itemId) => {
-        setCartItems((prev) => ({
-            ...prev,
-            [itemId]: (prev[itemId] || 0) + 1, // Increase item quantity by 1
-        }));
-
-        if (localStorage.getItem('auth-token')) {
-            fetch('http://localhost:3000/addtocart', {
-                method: 'POST',
-                headers: {
-                    Accept: 'application/form-data',
-                    'auth-token': localStorage.getItem('auth-token'),
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ itemId }), // Send the itemId to the backend
-            })
-                .then((response) => response.json())
-                .then((data) => console.log(data));
-        }
-    };
-
-    // Remove item from the cart
-    const removeFromCart = (itemId) => {
-        setCartItems((prev) => ({
-            ...prev,
-            [itemId]: (prev[itemId] > 0 ? prev[itemId] - 1 : 0), // Decrease item quantity by 1, if > 0
-        }));
-
-        if (localStorage.getItem('auth-token')) {
-            fetch('http://localhost:3000/removefromcart', {
-                method: 'POST',
-                headers: {
-                    Accept: 'application/form-data',
-                    'auth-token': localStorage.getItem('auth-token'),
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ itemId }), // Send the itemId to the backend
-            })
-                .then((response) => response.json())
-                .then((data) => console.log(data));
-        }
-    };
-
-    // Calculate total cart amount based on products and quantities
-    const getTotalCartAmount = () => {
-        let totalAmount = 0;
-        for (const item in cartItems) {
-            if (cartItems[item] > 0) {
-                const itemInfo = all_product.find((product) => product.id === Number(item));
-                if (itemInfo) { // Ensure item exists in the product list
-                    totalAmount += itemInfo.new_price * cartItems[item];
+                if (localStorage.getItem("auth-token")) {
+                    const cartResponse = await fetch("http://localhost:3000/getcart", {
+                        method: "POST",
+                        headers: {
+                            Accept: "application/json",
+                            "auth-token": localStorage.getItem("auth-token"),
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({}),
+                    });
+                    const cartData = await cartResponse.json();
+                    setCartItems(cartData);
                 }
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        };
+
+        fetchProductsAndCart();
+    }, []);
+
+    // Add item to cart
+    const addToCart = async (itemId) => {
+        setCartItems((prev) => ({
+            ...prev,
+            [itemId]: (prev[itemId] || 0) + 1,
+        }));
+
+        if (localStorage.getItem("auth-token")) {
+            try {
+                await fetch("http://localhost:3000/addtocart", {
+                    method: "POST",
+                    headers: {
+                        Accept: "application/json",
+                        "auth-token": localStorage.getItem("auth-token"),
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ itemId }),
+                });
+            } catch (error) {
+                console.error("Error adding item to cart:", error);
             }
         }
-        return totalAmount;
     };
 
-    // Calculate total cart items count
-    const getTotalCartItems = () => {
-        let totalItem = 0;
-        for (const item in cartItems) {
-            if (cartItems[item] > 0) {
-                totalItem += cartItems[item];
+    // Remove item from cart
+    const removeFromCart = async (itemId) => {
+        setCartItems((prev) => ({
+            ...prev,
+            [itemId]: prev[itemId] > 0 ? prev[itemId] - 1 : 0,
+        }));
+
+        if (localStorage.getItem("auth-token")) {
+            try {
+                await fetch("http://localhost:3000/removefromcart", {
+                    method: "POST",
+                    headers: {
+                        Accept: "application/json",
+                        "auth-token": localStorage.getItem("auth-token"),
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ itemId }),
+                });
+            } catch (error) {
+                console.error("Error removing item from cart:", error);
             }
         }
-        return totalItem;
+    };
+
+    // Calculate total cart amount
+    const getTotalCartAmount = () => {
+        return Object.keys(cartItems).reduce((total, itemId) => {
+            const product = all_product.find((p) => p.id === Number(itemId));
+            return product ? total + product.new_price * cartItems[itemId] : total;
+        }, 0);
+    };
+
+    // Get total number of cart items
+    const getTotalCartItems = () => {
+        return Object.values(cartItems).reduce((sum, qty) => sum + qty, 0);
     };
 
     const contextValue = {
         getTotalCartItems,
         getTotalCartAmount,
+        shippingFee,
+        updateShippingFee,
         all_product,
         cartItems,
         addToCart,
         removeFromCart,
     };
 
-    return (
-        <ShopContext.Provider value={contextValue}>
-            {props.children}
-        </ShopContext.Provider>
-    );
+    return <ShopContext.Provider value={contextValue}>{children}</ShopContext.Provider>;
 };
 
 export default ShopContextProvider;

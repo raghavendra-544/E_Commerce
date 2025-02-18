@@ -108,6 +108,55 @@
     cursor: pointer;
 }
 
+.coupon-list {
+    margin-top: 10px;
+    background-color: #f9f9f9;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.coupon-item {
+    cursor: pointer;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.coupon-item:hover {
+    background-color: #e0e0e0;
+}
+
+.coupon-item:last-child {
+    border-bottom: none;
+}
+
+.cartitems-promocode button {
+    background-color: #ff5a5a; /* Red background for the button */
+    color: white; /* White text color */
+    font-size: 16px; /* Font size */
+    font-weight: 600; /* Bold font weight */
+    padding: 10px 20px; /* Padding for the button */
+    border: none; /* Remove border */
+    border-radius: 5px; /* Rounded corners */
+    cursor: pointer; /* Pointer cursor on hover */
+    transition: background-color 0.3s ease, transform 0.2s ease; /* Smooth transitions for background color and transform */
+}
+
+.cartitems-promocode button:hover {
+    background-color: #ff4040; /* Slightly darker red on hover */
+    transform: scale(1.05); /* Slight scale effect on hover */
+}
+
+.cartitems-promocode button:focus {
+    outline: none; /* Remove outline on focus */
+    box-shadow: 0 0 3px 3px rgba(255, 90, 90, 0.6); /* Highlight button with a shadow on focus */
+}
+
+.cartitems-promocode button:active {
+    background-color: #e63946; /* Darker red on button press */
+    transform: scale(1); /* Reset scale effect on active press */
+}
+
+
 /* Responsive adjustments */
 @media(max-width:1280px) {
     .cartitems {
@@ -165,7 +214,6 @@
     }
 }
 
-/* For max-width 800px: More compact layout */
 /* For max-width 800px: More compact layout */
 @media(max-width:800px) {
     .cartitems {
@@ -282,4 +330,3 @@
         font-size: 12px;
     }
 }
-

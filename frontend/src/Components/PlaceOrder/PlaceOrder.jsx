@@ -1,13 +1,19 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { ShopContext } from '../../Context/ShopContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import PhoneInput from 'react-phone-input-2';
 import { v4 as uuidv4 } from 'uuid'; // Import UUID for orderId
-
 import './PlaceOrder.css';
 
 const PlaceOrder = () => {
-  const { getTotalCartAmount, getTotalCartItems, cartItems } = useContext(ShopContext);
+  const { cartItems } = useContext(ShopContext);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isAuthenticated = localStorage.getItem('auth-token') !== null;
+
+  const { cartTotal = 0, shippingFee = 100, finalTotal = 0 } = location.state || {};
+
+
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -21,10 +27,6 @@ const PlaceOrder = () => {
   });
 
   const [paymentLoading, setPaymentLoading] = useState(false);
-  const cartTotal = getTotalCartAmount();
-  const cartItemCount = getTotalCartItems();
-  const navigate = useNavigate();
-  const isAuthenticated = localStorage.getItem('auth-token') !== null;
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -39,14 +41,14 @@ const PlaceOrder = () => {
     }
 
     setPaymentLoading(true);
-    const orderId = uuidv4(); // Generate unique order ID
+    const orderId = uuidv4();
 
     try {
       const response = await fetch('http://localhost:3000/razorpay/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: cartTotal === 0 ? 0 : cartTotal + 50,
+          amount: finalTotal,
           currency: 'INR',
         }),
       });
@@ -82,25 +84,18 @@ const PlaceOrder = () => {
   };
 
   const handlePaymentSuccess = async (razorpayData, orderId) => {
-    const totalItems = Array.isArray(cartItems) 
-      ? cartItems.reduce((acc, item) => acc + (item.quantity || 1), 0) 
-      : 0;
+    const totalItems = Object.values(cartItems).reduce((acc, quantity) => acc + quantity, 0);
 
     const orderData = {
-      orderId,  // Include unique orderId
+      orderId,
       orderDate: new Date().toISOString(),
       paymentId: razorpayData.razorpay_payment_id,
       paymentDate: new Date().toISOString(),
-      totalCost: cartTotal === 0 ? 0 : cartTotal + 50,
+      totalCost: finalTotal,
       totalItems,
       items: cartItems,
-      deliveryInfo: {
-        ...formData,
-        postalCode: formData.postalCode
-      }
+      deliveryInfo: { ...formData }
     };
-
-    console.log("Order Data to save:", orderData);
 
     try {
       const response = await fetch('http://localhost:3000/saveorder', {
@@ -164,13 +159,13 @@ const PlaceOrder = () => {
           <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
           <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
         </div>
-        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required/>
+        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required />
       </div>
 
       <div className="place-order-right">
         <div className="cartitems-total">
           <h1>Cart Summary</h1>
-          <p>Total items: {cartItemCount}</p>
+          <p>Total items: {Object.values(cartItems).reduce((acc, quantity) => acc + quantity, 0)}</p>
           <div>
             <div className="cartitems-total-item">
               <p>Subtotal</p>
@@ -179,17 +174,15 @@ const PlaceOrder = () => {
             <hr />
             <div className="cartitems-total-item">
               <p>Shipping Fee</p>
-              <p>₹{cartTotal === 0 ? 0 : 50}</p>
+              <p>₹{shippingFee}</p>
             </div>
             <hr />
             <div className="cartitems-total-item">
               <h3>Total</h3>
-              <h3>₹{cartTotal === 0 ? 0 : cartTotal + 50}</h3>
+              <h3>₹{finalTotal.toFixed(2)}</h3>
             </div>
           </div>
-          <button type="submit" disabled={cartTotal === 0 || paymentLoading}>
-            {paymentLoading ? 'Processing Payment...' : 'PROCEED TO PAYMENT'}
-          </button>
+          <button type="submit" disabled={cartTotal === 0 || paymentLoading}>{paymentLoading ? 'Processing Payment...' : 'PROCEED TO PAYMENT'}</button>
         </div>
       </div>
     </form>

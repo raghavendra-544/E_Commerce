@@ -52,8 +52,8 @@ const MyOrders = () => {
                     {orders.map((order) => (
                         <div key={order._id} className="order-card">
                             <div className="order-header">
-                                <h3>Order ID: {order.orderId || 'N/A'}</h3>
-                                <h3>Order Date: {new Date(order.orderDate).toLocaleString()}</h3>
+                                <h3>Order ID: {order.orderId || 'N/A'}</h3><br></br>
+                                <h3>Order Date: {new Date(order.orderDate).toLocaleString()}</h3><br></br>
                                 <p><strong>Estimated Delivery:</strong> {order.estimatedDelivery || '5-7 business days'}</p>
                                 <p><strong>Status:</strong>
                                     <span className={`order-status status-${order.status?.toLowerCase() || 'pending'}`}>
@@ -66,7 +66,7 @@ const MyOrders = () => {
                                 <p><strong>Total Cost:</strong> ₹{order.totalCost}</p>
                             </div>
 
-                            <h4>Delivery Information</h4>
+                            <h4>Delivery Information</h4><br></br>
                             <p><strong>Name:</strong> {order.deliveryInfo?.firstName || ''} {order.deliveryInfo?.lastName || ''}</p>
                             <p><strong>Email:</strong> {order.deliveryInfo?.email || 'N/A'}</p>
                             <p><strong>Phone:</strong> {order.deliveryInfo?.phone || 'N/A'}</p>
