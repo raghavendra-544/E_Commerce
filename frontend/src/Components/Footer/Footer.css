@@ -1,49 +1,64 @@
-.footer{
+/* Footer Container */
+.footer {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     gap: 50px;
-}
-
-.footer-logo{
+  }
+  
+  /* Footer Logo Section */
+  .footer-logo {
     display: flex;
     align-items: center;
     gap: 20px;
-}
-
-.footer-logo p{
+  }
+  
+  .footer-logo p {
     color: #383838;
     font-size: 46px;
     font-weight: 700;
-}
-
-.footer-links{
+  }
+  
+  /* Footer Links Section */
+  .footer-links {
     display: flex;
     list-style: none;
     gap: 50px;
     color: #252525;
     font-size: 20px;
-}
-
-.footer-links li{
+    padding: 0; /* Remove padding */
+  }
+  
+  .footer-links li {
     cursor: pointer;
-}
-
-.footer-social-icon{
+  }
+  
+  .footer-links li a {
+    text-decoration: none; /* Removes blue underline */
+    color: #252525; /* Ensures links remain the same color */
+  }
+  
+  .footer-links li a:hover {
+    color: #ff6347; /* Optional: change color on hover */
+  }
+  
+  /* Footer Social Icons Section */
+  .footer-social-icon {
     display: flex;
     gap: 20px;
     cursor: pointer;
-}
-
-.footer-icons-container{
+  }
+  
+  .footer-icons-container {
     padding: 10px;
     padding-bottom: 6px;
     background: #fbfbfb;
     border: 1px solid #ebebeb;
-}
-
-.footer-copyright{
+  }
+  
+  /* Footer Copyright Section */
+  .footer-copyright {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -52,38 +67,46 @@
     margin-bottom: 30px;
     color: #1a1a1a;
     font-size: 20px;
-}
-
-.footer-copyright hr{
+  }
+  
+  .footer-copyright hr {
     width: 80%;
     border: none;
     border-radius: 10px;
     height: 3px;
     background: #c7c7c7;
-}
-
-@media(max-width:800px) {
+  }
+  
+  /* Responsive Design for Smaller Screens */
+  @media (max-width: 800px) {
     .footer {
-        gap: 20px;
+      gap: 20px;
     }
+  
     .footer-logo {
-        gap: 10px;
-        align-items: end;
+      gap: 10px;
+      align-items: end;
     }
+  
     .footer-logo img {
-        width: 40px;
+      width: 40px;
     }
+  
     .footer-logo p {
-        font-size: 25px;
+      font-size: 25px;
     }
+  
     .footer-links {
-        font-size: 14px;
-        gap: 10px;
+      font-size: 14px;
+      gap: 10px;
     }
+  
     .footer-social-icon img {
-        width: 22px;
+      width: 22px;
     }
+  
     .footer-copyright {
-        font-size: 13px;
+      font-size: 13px;
     }
-}
+  }
+  

@@ -1,0 +1,59 @@
+/* Company Page Styling */
+.company-container {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  /* Heading */
+  .text-2xl {
+    font-size: 2rem;
+  }
+  
+  .font-bold {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 20px;
+  }
+  
+  /* Paragraph Styling */
+  p {
+    font-size: 16px;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  
+  /* List Styling */
+  ul {
+    font-size: 16px;
+    color: #333;
+    line-height: 1.8;
+    padding-left: 20px;
+  }
+  
+  ul li {
+    margin-bottom: 10px;
+  }
+  
+  /* Highlighted List Item Styling */
+  ul li strong {
+    font-weight: bold;
+    color: #ff6347; /* Optional: You can change this color */
+  }
+  
+  /* Responsive Styling */
+  @media (max-width: 768px) {
+    .text-2xl {
+      font-size: 1.5rem;
+    }
+  
+    p {
+      font-size: 14px;
+    }
+  
+    ul {
+      font-size: 14px;
+    }
+  }
+  

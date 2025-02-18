@@ -12,6 +12,9 @@ import women_banner from './Components/Assets/banner_women.png';
 import kid_banner from './Components/Assets/banner_kids.png';
 import PlaceOrder from './Components/PlaceOrder/PlaceOrder';
 import MyOrders from './Pages/MyOrders'; // Import your MyOrders component
+import Company from "./Pages/Company";
+import Products from "./Pages/Products";
+import Contact from "./Pages/Contact";
 
 function App() {
   const isAuthenticated = localStorage.getItem('auth-token') !== null; // Check if the user is authenticated
@@ -40,6 +43,9 @@ function App() {
             path="/myorders" 
             element={isAuthenticated ? <MyOrders /> : <Navigate to="/login" />} 
           />
+          <Route path="/company" element={<Company />} />
+        <Route path="/products" element={<Products />} />
+        <Route path="/contact" element={<Contact />} />
         </Routes>
         <Footer />
       </BrowserRouter>
