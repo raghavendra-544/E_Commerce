@@ -398,20 +398,6 @@ app.get('/myorders', async (req, res) => {
     }
 });
 
-app.post('/refresh-token', (req, res) => {
-    const { refreshToken } = req.body;
-    if (!refreshToken) return res.status(403).json({ error: "Refresh Token required" });
-
-    try {
-        const user = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
-        const newAccessToken = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '15m' });
-        res.json({ accessToken: newAccessToken });
-    } catch (error) {
-        return res.status(403).json({ error: "Invalid Refresh Token" });
-    }
-});
-
-
 // Signup Endpoint
 app.post('/signup', async (req, res) => {
     try {

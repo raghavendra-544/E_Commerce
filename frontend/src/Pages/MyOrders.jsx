@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import './CSS/MyOrders.css'; // Ensure CSS file is linked
-import packageOrderImage from '../Components/Assets/package_order.svg'; // Import the local image
+import './CSS/MyOrders.css';
+import packageOrderImage from '../Components/Assets/package_order.svg';
 
 const MyOrders = () => {
     const [orders, setOrders] = useState([]);
@@ -16,44 +16,23 @@ const MyOrders = () => {
                         'auth-token': localStorage.getItem('auth-token'),
                     },
                 });
-                
+
                 console.log("Response status:", response.status);
-                
+
                 if (response.status === 401) {
-                    console.warn("Session expired. Trying to refresh token...");
-                    
-                    const refreshResponse = await fetch('http://localhost:3000/refresh-token', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            refreshToken: localStorage.getItem('refresh-token'),
-                        }),
-                    });
-        
-                    const refreshData = await refreshResponse.json();
-                    console.log("Refresh response:", refreshData);
-                    
-                    if (refreshResponse.ok) {
-                        localStorage.setItem('auth-token', refreshData.accessToken);
-                        return fetchOrders(); // Retry fetching orders with new token
-                    } else {
-                        console.warn("Refresh token invalid. Logging out...");
-                        localStorage.removeItem('auth-token');
-                        localStorage.removeItem('refresh-token');
-                        window.location.href = '/login';
-                    }
+                    console.warn("Session expired. Logging out...");
+                    localStorage.removeItem('auth-token');
+                    window.location.href = '/login';
                     return;
                 }
-        
+
                 if (!response.ok) {
                     throw new Error(`HTTP error! Status: ${response.status}`);
                 }
-        
+
                 const data = await response.json();
                 console.log("Fetched Orders:", data);
-        
+
                 const sortedOrders = data.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
                 setOrders(sortedOrders || []);
             } catch (error) {
@@ -61,14 +40,14 @@ const MyOrders = () => {
             } finally {
                 setLoading(false);
             }
-        };        
+        };
 
         fetchOrders();
         const interval = setInterval(fetchOrders, 500); // Fetch every 0.5 seconds
 
-        return () => clearInterval(interval); // Cleanup on unmount
+        return () => clearInterval(interval);
     }, []);
-    
+
     return (
         <div className="my-orders-container">
             <h2>My Orders</h2>
@@ -81,8 +60,8 @@ const MyOrders = () => {
                     {orders.map((order) => (
                         <div key={order._id} className="order-card">
                             <div className="order-header">
-                                <h3>Order ID: {order.orderId || 'N/A'}</h3><br></br>
-                                <h3>Order Date: {new Date(order.orderDate).toLocaleString()}</h3><br></br>
+                                <h3>Order ID: {order.orderId || 'N/A'}</h3><br />
+                                <h3>Order Date: {new Date(order.orderDate).toLocaleString()}</h3><br />
                                 <p><strong>Estimated Delivery:</strong> {order.estimatedDelivery || '5-7 business days'}</p>
                                 <p><strong>Status:</strong>
                                     <span className={`order-status status-${order.status?.toLowerCase() || 'pending'}`}>
@@ -95,7 +74,7 @@ const MyOrders = () => {
                                 <p><strong>Total Cost:</strong> ₹{order.totalCost}</p>
                             </div>
 
-                            <h4>Delivery Information</h4><br></br>
+                            <h4>Delivery Information</h4><br />
                             <p><strong>Name:</strong> {order.deliveryInfo?.firstName || ''} {order.deliveryInfo?.lastName || ''}</p>
                             <p><strong>Email:</strong> {order.deliveryInfo?.email || 'N/A'}</p>
                             <p><strong>Phone:</strong> {order.deliveryInfo?.phone || 'N/A'}</p>
