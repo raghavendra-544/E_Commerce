@@ -98,6 +98,7 @@
 
     .nav-logo p {
         font-size: 25px;
+        margin-top: 17px; /* Consistent top margin */
     }
 
     .nav-menu {
@@ -120,138 +121,222 @@
         margin-left: -40px;
         font-size: 12px;
     }
+}
 
-    @media (max-width: 1024px) {
-        .navbar {
-            padding: 12px 30px;
-        }
-
-        .nav-menu {
-            gap: 25px;
-            font-size: 14px;
-        }
-
-        .nav-login-cart button {
-            width: 80px;
-            height: 35px;
-            font-size: 14px;
-        }
-
-        .nav-login-cart img {
-            width: 30px;
-        }
-
-        .nav-cart-count {
-            width: 18px;
-            height: 18px;
-        }
+@media (max-width: 1024px) {
+    .navbar {
+        padding: 12px 30px;
     }
-
-    @media (max-width: 800px) {
-        .navbar {
-            padding: 10px 0px;
-        }
-
-        .nav-dropdown {
-            display: block;
-            width: 30px;
-            rotate: -90deg;
-            transition: 0.5s;
-        }
-
-        .nav-menu {
-            display: none;
-            height: 80px;
-            width: 100%;
-            position: absolute;
-            background-color: white;
-            justify-content: center;
-            top: 50px;
-        }
-
-        .nav-menu-visible {
-            display: flex;
-        }
-
-        .nav-dropdown.open {
-            transform: rotate(90deg);
-        } 
-    }
-
-    @media (max-width: 500px) {
-        .navbar {
-            width: 100%;
-            padding: 6px 8px; /* Slightly reduced padding for a tighter fit */
-            display: flex;
-            align-items: center;
-            justify-content: space-between; /* Maintain proper spacing */
-            gap: 0px; /* Reduce gap while keeping elements separated */
-        }        
-
-        .nav-logo {
-            display: flex;
-            align-items: center;
-            gap: 4px; /* Reduce gap between logo image and text */
-        }
-        
-        .nav-dropdown {
-            margin-left: -50px; /* Move dropdown icon closer */
-        }
-        
 
     .nav-logo p {
-        font-size: 24px; /* Adjust font size */
+        margin-top: 17px; /* Adjusted margin */
+    }
+
+    .nav-menu {
+        gap: 25px;
+        font-size: 14px;
+    }
+
+    .nav-login-cart button {
+        width: 80px;
+        height: 35px;
+        font-size: 14px;
+    }
+
+    .nav-login-cart img {
+        width: 30px;
+    }
+
+    .nav-cart-count {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+@media (max-width: 800px) {
+    .navbar {
+        padding: 10px 0px;
+    }
+
+    .nav-logo p {
+        margin-top: 17px;
+    }
+
+    .nav-dropdown {
+        display: block;
+        width: 30px;
+        rotate: -90deg;
+        transition: 0.5s;
     }
 
     .nav-menu {
         display: none;
-        position: absolute;
+        height: 80px;
         width: 100%;
-        top: 55px;
-        left: 0;
+        position: absolute;
         background-color: white;
         justify-content: center;
+        top: 55px; /* Moved 5px down */
     }
 
     .nav-menu-visible {
         display: flex;
-        top: 50px;
-        margin-left: -15px; 
+        margin-top: 14px;
+    }
+
+    .nav-dropdown.open {
+        transform: rotate(90deg);
+    }
+}
+
+@media (max-width: 500px) {
+    .navbar {
+        width: 100%;
+        padding: 5px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .nav-logo {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .nav-logo img {
+        width: 30px;
+    }
+
+    .nav-logo p {
+        margin-top: 18px;
+        font-size: 22px;
+    }
+
+    .nav-dropdown {
+        margin-left: -40px;
+        cursor: pointer;
+    }
+
+    .nav-menu {
+        display: none;
+        height: 80px;
+        width: 100%;
+        position: absolute;
+        background-color: white;
+        justify-content: center;
+        top: 55px; /* Moved 5px down */
+    }
+
+    .nav-menu-visible {
+        display: flex;
+        margin-top: 4px;
     }
 
     .nav-menu li {
-        gap: 2px; /* Reduce vertical spacing */
+        padding: 8px 0;
+        font-size: 14px;
     }
 
     .nav-menu hr {
-        width: 50px; /* Shorter underline */
+        width: 40px;
         height: 2px;
     }
 
     .nav-login-cart {
         display: flex;
         align-items: center;
-        gap: 12px; /* Increase spacing slightly */
-        transform: scale(0.9); /* Slightly reduce size */
+        gap: 8px;
+        transform: scale(0.9);
     }
 
     .nav-login-cart button {
-        width: 90px; /* Reduce width */
-        height: 34px; /* Reduce height */
-        font-size: 13px; /* Slightly smaller text */
-        padding: 5px 10px; /* Adjust padding for better fit */
-        margin-left: -70px;
+        width: 85px;
+        height: 32px;
+        font-size: 12px;
+        padding: 4px 8px;
+        margin-left: -50px;
     }
 
     .user-icon {
         width: 15px;
-        margin-left: 30px; /* Add space from cart */
-    }
-    .nav-cart-count {
-        margin-left: -25px; /* Adjust this value to move it further right */
+        margin-left: 20px;
     }
 
+    .nav-cart-count {
+        margin-left: -20px;
+    }
 }
 
-    
-}    
+@media (max-width: 400px) {
+    .navbar {
+        padding: 10px 16px; /* Increased padding */
+    }
+
+    .nav-logo img {
+        margin-left: -6px;
+        width: 30px; /* Increased logo size */
+    }
+
+    .nav-logo p {
+        font-size: 18px; /* Increased font size */
+        margin-top: 20px;
+    }
+
+    .nav-dropdown {
+        margin-left: -18px; /* Adjusted margin */
+        cursor: pointer;
+        width: 28px; /* Increased dropdown size */
+    }
+
+    .nav-menu {
+        display: none;
+        height: 100px; /* Increased height */
+        width: 100%;
+        position: absolute;
+        background-color: white;
+        justify-content: center;
+        top: 55px; /* Adjusted for consistency */
+    }
+
+    .nav-menu-visible {
+        display: flex;
+        margin-top: 5px; /* Increased margin */
+    }
+
+    .nav-menu li {
+        padding: 8px 0; /* Increased padding */
+        font-size: 14px; /* Increased font size */
+    }
+
+    .nav-login-cart {
+        gap: 3px; /* Increased gap */
+        transform: scale(1); /* Restored scale */
+    }
+
+    .nav-login-cart img {
+        width: 28px; /* Increased size */
+        height: auto;
+    }    
+
+    .nav-login-cart button {
+        width: 60px; /* Increased width */
+        height: 30px; /* Increased height */
+        font-size: 12px; /* Increased font size */
+        padding: 4px 7px;
+        margin-left: -20px;
+    }
+
+    .user-icon {
+        display: block; /* Restored visibility */
+        width: 18px; /* Increased size */
+        margin-left: 8px; /* Adjusted margin */
+    }
+
+    .nav-cart-count {
+        margin-left: -16px; /* Adjusted margin */
+    }
+}
+
+
+

@@ -176,22 +176,35 @@
     }
 }
 
-@media(max-width:500px) {
+@media (max-width: 500px) {
     .shopcategory-products {
-        grid-template-columns: 1fr 1fr;
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* Ensures two equal columns */
+        gap: 10px; /* Adds spacing between products */
     }
 
     .shopcategory-sort {
-        padding: 8px 16px;
-        font-size: 12px;
+        padding: 6px 12px; /* Adjusted padding for capsule shape */
+        font-size: 14px;
+        width: 75%; /* Reduced width for a compact design */
+        gap: 8px; /* Improved spacing between elements */
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-radius: 50px; /* Creates capsule effect */
     }
 
     .shopcategory-sort select {
-        font-size: 12px;
-        width: 120px;
+        font-size: 14px;
+        width: 90px;
+        padding: 4px;
+        border-radius: 20px;
+        margin-left: -20px; /* Pushes the select to the left */
     }
 
     .shopcategory-sort img {
-        width: 12px; /* Adjusted icon size */
+        width: 12px; /* Reduced width */
+        height: 12px; /* Equal width & height for circular shape */
+        border-radius: 50%; /* Makes it circular */
     }
 }
