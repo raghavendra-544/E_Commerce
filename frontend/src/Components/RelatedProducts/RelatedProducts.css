@@ -1,80 +1,136 @@
-.relatedproducts{
+.relatedproducts {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
     height: 90vh;
-}
-.relatedproducts h1{
-    color: #171717;
-    font-size: 50px;
-    font-weight: 600;
-}
-.relatedproducts hr{
+    margin-top: -50px; /* Move the entire container 50px towards the top */
+    margin-bottom: 150px; /* Add bottom margin of 900px */
+  }
+  
+  .h2 {
+    display: flex; /* Arrange children in a row */
+    justify-content: center; /* Center align the headings horizontally */
+    gap: 20px; /* Space between the headings */
+    margin-bottom: 20px; /* Space at the bottom of the container */
+  }
+  
+  .h2 h2 {
+    padding: 10px 20px; /* Add some padding for better clickability */
+    cursor: pointer; /* Indicate it's clickable */
+    transition: color 0.3s ease-in-out, background-color 0.3s ease-in-out; /* Smooth transition for text color and background */
+  }
+  
+  .h2 h2.active {
+    color: lightblue; /* Change text color to light blue when active */
+    font-weight: bold; /* Optional: Make text bold to emphasize active state */
+  }
+  
+  .relatedproducts hr {
     width: 200px;
     height: 6px;
     border-radius: 10px;
     background: #252525;
-}
-.relatedproducts-item{
-    margin-top: 50px;
+  }
+  
+  .relatedproducts-items-row {
     display: flex;
+    justify-content: space-between;
+    width: 100%;
     gap: 30px;
-}
-@media(max-width:1280px){
-    .relatedproducts{
-        height: 70vh;
+    animation: slideInOut 50s linear infinite; /* Infinite animation */
+  }
+  
+  /* Keyframes for infinite left to right animation */
+  @keyframes slideInOut {
+    0% {
+      transform: translateX(0); /* Start from the initial position */
     }
-    .relatedproducts h1{
-        font-size: 40px;
+    50% {
+      transform: translateX(-100%); /* Move left by 100% of the container width */
     }
-    .relatedproducts hr{
-        width: 160px;
-        height: 4px;
+    100% {
+      transform: translateX(0); /* Return to initial position */
     }
-    .relatedproducts-item{
-        gap: 20px;
-        margin-top: 30px;
+  }
+  
+  .category {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .relatedproducts-item {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    flex-wrap: nowrap;
+  }
+  
+  .product-row {
+    display: inline-block;
+    width: 100%;
+  }
+  
+  @media (max-width: 1280px) {
+    .relatedproducts {
+      height: 70vh;
+      margin-top: -50px;
+      margin-bottom: 150px;
     }
-}
-@media(max-width:1024px){
-    .relatedproducts{
-        height: 60vh;
+    .relatedproducts h1 {
+      font-size: 40px;
     }
-    .relatedproducts h1{
-        font-size: 30px;
+    .relatedproducts-items-row {
+      gap: 20px;
     }
-    .relatedproducts hr{
-        width: 120px;
-        height: 3px;
+  }
+  
+  @media (max-width: 1024px) {
+    .relatedproducts {
+      height: 60vh;
+      margin-top: -50px;
+      margin-bottom: 150px;
     }
-    .relatedproducts-item{
-        gap: 15px;
-        margin-top: 20px;
+    .relatedproducts h1 {
+      font-size: 30px;
     }
-}
-@media(max-width:800px){
-    .relatedproducts{
-        height: 50vh;
-        gap: 6px;
+    .relatedproducts-items-row {
+      gap: 15px;
     }
-    .relatedproducts h1{
-        font-size: 20px;
+  }
+  
+  @media (max-width: 800px) {
+    .relatedproducts {
+      height: 50vh;
+      gap: 6px;
+      margin-top: -50px;
+      margin-bottom: 150px;
     }
-    .relatedproducts hr{
-        width: 100px;
+    .relatedproducts h1 {
+      font-size: 20px;
     }
-    .relatedproducts-item{
-        gap: 5px;
+    .relatedproducts-items-row {
+      gap: 5px;
     }
-}
-@media(max-width:500px){
-    .relatedproducts{
-        height: 90vh;
+  }
+  
+  @media (max-width: 300px) {
+    .relatedproducts {
+      height: 150vh; /* Increased height for smaller screens */
+      margin-top: -50px;
+      margin-bottom: 150px;
     }
-    .relatedproducts-item{
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
+  
+    .relatedproducts-items-row {
+      flex-direction: row; /* Keep items in a single row */
+      overflow-x: auto; /* Add horizontal scrolling if necessary */
+      gap: 10px; /* Adjust gap */
     }
-}
+  
+    .relatedproducts-item {
+      width: 160px; /* Set width to 160px */
+      height: 279.21px; /* Set height to 279.21px */
+    }
+  }
+  

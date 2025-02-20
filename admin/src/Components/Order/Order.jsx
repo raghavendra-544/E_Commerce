@@ -90,8 +90,8 @@ const AdminOrders = () => {
         }
     };
 
-    const getProductImage = (productId) => {
-        return `/assets/products/${productId}.png`;
+    const getProductImage = (itemId) => {
+        return `/assets/products/${itemId}.png`;
     };
 
     return (
@@ -145,7 +145,7 @@ const AdminOrders = () => {
                                                 />
                                                 <div className="order-item-details">
                                                     <h5>{item.name}</h5>
-                                                    <p><strong>Product ID:</strong> {item.productId || 'N/A'}</p>
+                                                    <p><strong>Product ID:</strong> {item.itemId || 'N/A'}</p>
                                                     <p><strong>Quantity:</strong> {item.quantity || 1}</p>
                                                     <p><strong>Size/Age:</strong> {item.sizeOrAge || 'N/A'}</p>
                                                     <p><strong>Payment Status: </strong>

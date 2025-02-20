@@ -275,7 +275,7 @@
 
     .nav-logo img {
         margin-left: -6px;
-        width: 30px; /* Increased logo size */
+        width: 32px; /* Increased logo size */
     }
 
     .nav-logo p {
@@ -310,12 +310,12 @@
     }
 
     .nav-login-cart {
-        gap: 3px; /* Increased gap */
+        gap: 2px; /* Increased gap */
         transform: scale(1); /* Restored scale */
     }
 
     .nav-login-cart img {
-        width: 28px; /* Increased size */
+        width: 26px; /* Increased size */
         height: auto;
     }    
 

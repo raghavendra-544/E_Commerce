@@ -1,161 +1,114 @@
-import React, { useContext, useState, useEffect } from 'react';
-import { ShopContext } from '../../Context/ShopContext';
-import { useNavigate, useLocation } from 'react-router-dom';
-import PhoneInput from 'react-phone-input-2';
-import { v4 as uuidv4 } from 'uuid'; // Import UUID for orderId
-import './PlaceOrder.css';
+import React, { useContext, useState, useEffect } from "react";
+import { ShopContext } from "../../Context/ShopContext";
+import { useNavigate, useLocation } from "react-router-dom";
+import PhoneInput from "react-phone-input-2";
+import { v4 as uuidv4 } from "uuid";
+import "./PlaceOrder.css";
 
 const PlaceOrder = () => {
-  const { cartItems } = useContext(ShopContext);
+  const { cartItems, clearCart } = useContext(ShopContext);
   const location = useLocation();
   const navigate = useNavigate();
-  const isAuthenticated = localStorage.getItem('auth-token') !== null;
+  const isAuthenticated = Boolean(localStorage.getItem("auth-token"));
 
-  const {
-    cartTotal = 0,
-    shippingFee = 100,
-    finalTotal = 0,
-  } = location.state || {};
-
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    address: '',
-    city: '',
-    state: '',
-    postalCode: '',
-    country: '',
-    phone: ''
-  });
-
+  const { cartTotal = 0, shippingFee = 100, finalTotal = 0 } = location.state || {};
   const [paymentLoading, setPaymentLoading] = useState(false);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/login');
-    }
+    if (!isAuthenticated) navigate("/login");
   }, [isAuthenticated, navigate]);
 
-  const handlePayment = async () => {
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.address || !formData.postalCode) {
-      alert('Please fill in all required fields.');
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    address: "",
+    city: "",
+    state: "",
+    postalCode: "",
+    country: "",
+    phone: "",
+  });
+
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handlePhoneChange = (value) => setFormData({ ...formData, phone: value });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!Object.values(formData).every((field) => field.trim())) {
+      alert("Please fill in all required fields.");
       return;
     }
-
     setPaymentLoading(true);
     const orderId = uuidv4();
 
     try {
-      const response = await fetch('http://localhost:3000/razorpay/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: finalTotal,
-          currency: 'INR',
-        }),
+      const response = await fetch("http://localhost:3000/razorpay/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: finalTotal, currency: "INR", items: cartItems }),
       });
 
-      if (!response.ok) throw new Error('Error initiating payment');
-
+      if (!response.ok) throw new Error("Error initiating payment");
       const data = await response.json();
+
       const options = {
-        key: 'rzp_test_4HWc8dIvl5vg8Y',
+        key: "rzp_test_4HWc8dIvl5vg8Y",
         amount: data.amount,
         currency: data.currency,
-        name: 'FASHIONMART',
+        name: "FASHIONMART",
         order_id: data.orderId,
-        handler: function(response) {
-          handlePaymentSuccess(response, orderId);
-        },
-        prefill: {
-          name: `${formData.firstName} ${formData.lastName}`,
-          email: formData.email,
-          contact: formData.phone,
-        },
-        theme: { color: '#F37254' },
+        handler: (response) => handlePaymentSuccess(response, orderId),
+        prefill: { name: `${formData.firstName} ${formData.lastName}`, email: formData.email, contact: formData.phone },
+        theme: { color: "#F37254" },
       };
-
-      const paymentObject = new window.Razorpay(options);
-      paymentObject.open();
+      new window.Razorpay(options).open();
     } catch (error) {
-      console.error('Error initiating payment:', error);
-      alert('Error initiating payment');
+      console.error("Error initiating payment:", error);
+      alert("Error initiating payment");
     } finally {
       setPaymentLoading(false);
     }
   };
 
   const handlePaymentSuccess = async (razorpayData, orderId) => {
-    const totalItems = Object.values(cartItems)
-      .filter(item => item && item.quantity)
-      .reduce((acc, item) => acc + item.quantity, 0);
-  
     const filteredItems = Object.entries(cartItems)
-      .filter(([key, item]) => item && item.quantity) // Remove invalid entries
+      .filter(([_, item]) => item && item.quantity)
       .map(([key, item]) => ({
-        productId: key,
+        itemId: item.itemId, // Ensure itemId from cart is used directly
         quantity: item.quantity,
-        sizeOrAge: item.sizeOrAge || 'N/A',
+        sizeOrAge: item.sizeOrAge || "N/A",
       }));
-  
+
     const orderData = {
       orderId,
-      orderDate: new Date().toISOString(),
       paymentId: razorpayData.razorpay_payment_id,
       paymentDate: new Date().toISOString(),
       totalCost: finalTotal,
-      totalItems,
-      items: filteredItems, // Now properly updated at order time
-      deliveryInfo: { ...formData }
+      items: filteredItems,
+      deliveryInfo: { ...formData },
     };
 
-    console.log("Order Data being sent:", orderData);
+    console.log("Order Data Sent to Backend:", orderData);
 
-  
     try {
-      const response = await fetch('http://localhost:3000/saveorder', {
-        method: 'POST',
+      const response = await fetch("http://localhost:3000/saveorder", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'auth-token': localStorage.getItem('auth-token'),
+          "Content-Type": "application/json",
+          "auth-token": localStorage.getItem("auth-token"),
         },
         body: JSON.stringify(orderData),
       });
-  
-      if (!response.ok) {
-        const errorMessage = await response.text();
-        console.error('Error saving order:', errorMessage);
-        alert(`Error saving order: ${errorMessage}`);
-        return;
-      }
-  
-      const data = await response.json();
-      if (data.success) {
-        console.log('Order saved successfully:', data);
-        window.location.href = '/myorders';
-      } else {
-        console.error('Failed to save order:', data);
-        alert('Failed to save order');
-      }
+
+      if (!response.ok) throw new Error(await response.text());
+
+      clearCart();
+      navigate("/myorders");
     } catch (error) {
-      console.error('Error saving order:', error);
-      alert('Error saving order');
+      console.error("Error saving order:", error);
+      alert("Error saving order. Please try again.");
     }
-  };
-  
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    handlePayment();
-  };
-
-  const handlePhoneChange = (value) => {
-    setFormData({ ...formData, phone: value });
   };
 
   return (
@@ -178,26 +131,16 @@ const PlaceOrder = () => {
         </div>
         <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required />
       </div>
-
       <div className="place-order-right">
         <div className="cartitems-total">
           <h1>Cart Summary</h1>
-          <p>Total items: {Object.values(cartItems).reduce((acc, item) => acc + (item.quantity || 0), 0)}</p>
+          <p>Total items: {Object.values(cartItems).reduce((acc, item) => acc + item.quantity, 0)}</p>
           <div>
-            <div className="cartitems-total-item">
-              <p>Subtotal</p>
-              <p>₹{(cartTotal || 0).toFixed(2)}</p>
-            </div>
+            <div className="cartitems-total-item"><p>Subtotal</p><p>₹{cartTotal.toFixed(2)}</p></div>
             <hr />
-            <div className="cartitems-total-item">
-              <p>Shipping Fee</p>
-              <p>₹{shippingFee}</p>
-            </div>
+            <div className="cartitems-total-item"><p>Shipping Fee</p><p>₹{shippingFee}</p></div>
             <hr />
-            <div className="cartitems-total-item">
-              <h3>Total</h3>
-              <h3>₹{(finalTotal || 0).toFixed(2)}</h3>
-            </div>
+            <div className="cartitems-total-item"><h3>Total</h3><h3>₹{finalTotal.toFixed(2)}</h3></div>
           </div>
           <button type="submit" disabled={cartTotal === 0 || paymentLoading}>{paymentLoading ? 'Processing Payment...' : 'PROCEED TO PAYMENT'}</button>
         </div>

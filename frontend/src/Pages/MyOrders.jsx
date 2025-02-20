@@ -6,47 +6,52 @@ const MyOrders = () => {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const fetchOrders = async () => {
-            try {
-                console.log("Fetching orders...");
-                const response = await fetch('http://localhost:3000/myorders', {
-                    method: 'GET',
-                    headers: {
-                        'auth-token': localStorage.getItem('auth-token'),
-                    },
-                });
+    const fetchOrders = async () => {
+        try {
+            console.log("Fetching orders...");
+            const response = await fetch('http://localhost:3000/myorders', {
+                method: 'GET',
+                headers: {
+                    'auth-token': localStorage.getItem('auth-token'),
+                },
+            });
 
-                console.log("Response status:", response.status);
+            console.log("Response status:", response.status);
 
-                if (response.status === 401) {
-                    console.warn("Session expired. Logging out...");
-                    localStorage.removeItem('auth-token');
-                    window.location.href = '/login';
-                    return;
-                }
-
-                if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`);
-                }
-
-                const data = await response.json();
-                console.log("Fetched Orders:", data);
-
-                const sortedOrders = data.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
-                setOrders(sortedOrders || []);
-            } catch (error) {
-                console.error('Error fetching orders:', error);
-            } finally {
-                setLoading(false);
+            if (response.status === 401) {
+                console.warn("Session expired. Logging out...");
+                localStorage.removeItem('auth-token');
+                window.location.href = '/login';
+                return;
             }
-        };
 
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log("Fetched Orders:", data);
+
+            // Sort orders by date (newest first)
+            const sortedOrders = data.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
+            setOrders(sortedOrders || []);
+        } catch (error) {
+            console.error('Error fetching orders:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        // Fetch orders initially
         fetchOrders();
-        const interval = setInterval(fetchOrders, 500); // Fetch every 0.5 seconds
 
-        return () => clearInterval(interval);
-    }, []);
+        // Set an interval to fetch orders every 500ms
+        const intervalId = setInterval(fetchOrders, 500);
+
+        // Cleanup the interval on component unmount
+        return () => clearInterval(intervalId);
+    }, []); // Empty dependency array ensures it runs only on mount
 
     return (
         <div className="my-orders-container">
@@ -79,6 +84,7 @@ const MyOrders = () => {
                             <p><strong>Email:</strong> {order.deliveryInfo?.email || 'N/A'}</p>
                             <p><strong>Phone:</strong> {order.deliveryInfo?.phone || 'N/A'}</p>
                             <p><strong>Address:</strong> {order.deliveryInfo?.address || ''}, {order.deliveryInfo?.city || ''}, {order.deliveryInfo?.postalCode || ''}</p>
+                            
                             <h4>Items Ordered:</h4>
                             <div className="order-items-container">
                                 <div className="order-items">
@@ -93,7 +99,7 @@ const MyOrders = () => {
 
                                             <div className="order-item-details">
                                                 <h5>{item.name}</h5>
-                                                <p><strong>Product ID:</strong> {item.productId || 'N/A'}</p>
+                                                <p><strong>Product ID:</strong> {item.itemId || 'N/A'}</p>
                                                 <p><strong>Quantity:</strong> {item.quantity || 1}</p>
                                                 <p><strong>Size:</strong> {item.sizeOrAge || 'N/A'}</p>
                                                 <p><strong>Payment ID:</strong> {order.paymentId || 'Unpaid'}</p>

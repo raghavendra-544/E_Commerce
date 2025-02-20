@@ -3,9 +3,9 @@ import React, { createContext, useEffect, useState } from "react";
 export const ShopContext = createContext(null);
 
 const ShopContextProvider = ({ children }) => {
-    const [all_product, setAll_Product] = useState([]); // Stores all product data
-    const [cartItems, setCartItems] = useState([]); // Ensure cartItems is always an array
-    const [shippingFee, setShippingFee] = useState(100); // Default shipping fee
+    const [all_product, setAll_Product] = useState([]);
+    const [cartItems, setCartItems] = useState([]);
+    const [shippingFee, setShippingFee] = useState(100);
 
     // Function to update shipping fee
     const updateShippingFee = (fee) => {
@@ -19,46 +19,58 @@ const ShopContextProvider = ({ children }) => {
                 const productResponse = await fetch("http://localhost:3000/allproducts");
                 if (!productResponse.ok) throw new Error('Failed to fetch products');
                 const productData = await productResponse.json();
-                setAll_Product(Array.isArray(productData) ? productData : []); // Ensure product data is an array
-
+                setAll_Product(Array.isArray(productData) ? productData : []);
+    
                 if (localStorage.getItem("auth-token")) {
                     const cartResponse = await fetch("http://localhost:3000/getcart", {
-                        method: "POST",
+                        method: "GET",
                         headers: {
                             Accept: "application/json",
                             "auth-token": localStorage.getItem("auth-token"),
                             "Content-Type": "application/json",
                         },
-                        body: JSON.stringify({}),
                     });
                     if (!cartResponse.ok) throw new Error('Failed to fetch cart');
                     const cartData = await cartResponse.json();
-                    setCartItems(Array.isArray(cartData.cartItems) ? cartData.cartItems : []); // Ensure cartItems is an array
+    
+                    const uniqueCartItems = cartData.cartItems.reduce((acc, item) => {
+                        const existingItem = acc.find(
+                            (i) => i.itemId === item.itemId && i.sizeOrAge === item.sizeOrAge
+                        );
+                        if (existingItem) {
+                            existingItem.quantity += item.quantity;
+                        } else {
+                            acc.push(item);
+                        }
+                        return acc;
+                    }, []);
+                    setCartItems(uniqueCartItems);
                 }
             } catch (error) {
                 console.error("Error fetching data:", error);
             }
         };
-
+    
         fetchProductsAndCart();
     }, []);
-
+    
     // Add item to cart with selected size/age
     const addToCart = async (itemId, sizeOrAge) => {
         setCartItems((prev) => {
-            if (!Array.isArray(prev)) return []; // Ensure prev is an array
-
-            const index = prev.findIndex((item) => item.itemId === itemId && item.sizeOrAge === sizeOrAge);
-
-            if (index !== -1) {
-                return prev.map((item, i) =>
-                    i === index ? { ...item, quantity: item.quantity + 1 } : item
+            if (!Array.isArray(prev)) return [];
+    
+            const existingItem = prev.find(item => item.itemId === itemId && item.sizeOrAge === sizeOrAge);
+            if (existingItem) {
+                return prev.map(item => 
+                    item.itemId === itemId && item.sizeOrAge === sizeOrAge
+                        ? { ...item, quantity: item.quantity + 1 }
+                        : item
                 );
             } else {
                 return [...prev, { itemId, sizeOrAge, quantity: 1 }];
             }
         });
-
+    
         if (localStorage.getItem("auth-token")) {
             try {
                 await fetch("http://localhost:3000/addtocart", {
@@ -75,21 +87,14 @@ const ShopContextProvider = ({ children }) => {
             }
         }
     };
-
-    // Remove item from cart (reduce quantity)
+    
     const removeFromCart = async (itemId, sizeOrAge) => {
-        setCartItems((prev) => {
-            if (!Array.isArray(prev)) return []; // Ensure prev is an array
-
-            return prev
-                .map((item) =>
-                    item.itemId === itemId && item.sizeOrAge === sizeOrAge
-                        ? { ...item, quantity: Math.max(0, item.quantity - 1) }
-                        : item
-                )
-                .filter((item) => item.quantity > 0);
-        });
-
+        setCartItems((prev) => prev.map((item) =>
+            item.itemId === itemId && item.sizeOrAge === sizeOrAge
+                ? { ...item, quantity: Math.max(0, item.quantity - 1) }
+                : item
+        ).filter((item) => item.quantity > 0));
+    
         if (localStorage.getItem("auth-token")) {
             try {
                 await fetch("http://localhost:3000/removefromcart", {
@@ -107,13 +112,9 @@ const ShopContextProvider = ({ children }) => {
         }
     };
 
-    // Completely delete an item from the cart
     const deleteFromCart = async (itemId, sizeOrAge) => {
-        setCartItems((prev) => {
-            if (!Array.isArray(prev)) return []; // Ensure prev is an array
-            return prev.filter((item) => !(item.itemId === itemId && item.sizeOrAge === sizeOrAge));
-        });
-
+        setCartItems((prev) => prev.filter((item) => !(item.itemId === itemId && item.sizeOrAge === sizeOrAge)));
+    
         if (localStorage.getItem("auth-token")) {
             try {
                 await fetch("http://localhost:3000/deletefromcart", {
@@ -131,20 +132,19 @@ const ShopContextProvider = ({ children }) => {
         }
     };
 
-    // Calculate total cart amount
-    const getTotalCartAmount = () => {
-        if (!Array.isArray(cartItems) || !Array.isArray(all_product)) return 0; // Ensure both are arrays
+    const clearCart = () => {
+        setCartItems([]);
+    };
 
-        return cartItems.reduce((total, item) => {
-            const product = all_product.find((p) => p.id === Number(item.itemId));
-            return product ? total + product.new_price * item.quantity : total;
+    const getTotalCartAmount = () => {
+        return cartItems.reduce((total, cartItem) => {
+            const product = all_product.find(p => p.id === Number(cartItem.itemId));
+            return product ? total + product.new_price * cartItem.quantity : total;
         }, 0);
     };
 
-    // Get total number of cart items
     const getTotalCartItems = () => {
-        if (!Array.isArray(cartItems)) return 0; // Ensure cartItems is an array
-        return cartItems.reduce((total, item) => total + item.quantity, 0);
+        return cartItems.reduce((total, cartItem) => total + (Number(cartItem.quantity) || 0), 0);
     };
 
     const contextValue = {
@@ -157,6 +157,7 @@ const ShopContextProvider = ({ children }) => {
         addToCart,
         removeFromCart,
         deleteFromCart,
+        clearCart,
     };
 
     return <ShopContext.Provider value={contextValue}>{children}</ShopContext.Provider>;

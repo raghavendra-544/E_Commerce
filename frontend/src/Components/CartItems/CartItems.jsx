@@ -27,19 +27,28 @@ const CartItem = ({ product, quantity, size, onRemove, onIncrease, onDecrease })
 );
 
 const CartItems = () => {
-  const { getTotalCartAmount, cartItems, all_product, removeFromCart, deleteFromCart, addToCart, updateShippingFee } = useContext(ShopContext);
+  const {
+    getTotalCartAmount,
+    cartItems,
+    all_product,
+    removeFromCart,
+    deleteFromCart,
+    addToCart,
+    updateShippingFee
+  } = useContext(ShopContext);
+
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [discount, setDiscount] = useState(0);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [showCoupons, setShowCoupons] = useState(false);
   const [shippingFee, setShippingFee] = useState(100);
-  const [freeShippingMessage, setFreeShippingMessage] = useState('');
+  const [freeShippingMessage, setFreeShippingMessage] = useState("");
 
   const availableCoupons = [
-    { code: 'DISCOUNT10', discount: 0.10, minAmount: 2000, description: '10% off on orders above ₹2000' },
-    { code: 'DISCOUNT15', discount: 0.15, minAmount: 5000, description: '15% off on orders above ₹5000' },
-    { code: 'FREESHIP', discount: 0, minAmount: 999, description: 'Free shipping on orders above ₹999' },
+    { code: "DISCOUNT10", discount: 0.10, minAmount: 2000, description: "10% off on orders above ₹2000" },
+    { code: "DISCOUNT15", discount: 0.15, minAmount: 5000, description: "15% off on orders above ₹5000" },
+    { code: "FREESHIP", discount: 0, minAmount: 999, description: "Free shipping on orders above ₹999" },
   ];
 
   useEffect(() => {
@@ -49,22 +58,32 @@ const CartItems = () => {
   if (loading) return <p>Loading your cart...</p>;
   if (!Array.isArray(cartItems) || !Array.isArray(all_product)) return <p>Cart or product data is missing!</p>;
 
+  const handleIncreaseQuantity = (itemId, sizeOrAge) => {
+    const existingItem = cartItems.find(item => item.itemId === itemId && item.sizeOrAge === sizeOrAge);
+    if (existingItem) {
+      addToCart(itemId, sizeOrAge); // Only increases quantity instead of adding a new entry
+    }
+  };
+
   const renderCartItems = () => {
-    return cartItems.map((cartItem) => {
+    return cartItems.map((cartItem, index) => {
       const product = all_product.find((p) => p.id === parseInt(cartItem.itemId));
       if (!product) return null;
+
+      const key = `${cartItem.itemId}-${cartItem.sizeOrAge || "default"}-${index}`; // Unique key
+
       return (
-        <div key={`${cartItem.itemId}-${cartItem.sizeOrAge}`}>
+        <React.Fragment key={key}>
           <CartItem
             product={product}
             quantity={cartItem.quantity}
             size={cartItem.sizeOrAge}
             onRemove={() => deleteFromCart(cartItem.itemId, cartItem.sizeOrAge)}
-            onIncrease={() => addToCart(cartItem.itemId, cartItem.sizeOrAge)}
+            onIncrease={() => handleIncreaseQuantity(cartItem.itemId, cartItem.sizeOrAge)}
             onDecrease={() => removeFromCart(cartItem.itemId, cartItem.sizeOrAge)}
           />
           <hr />
-        </div>
+        </React.Fragment>
       );
     });
   };
@@ -74,21 +93,19 @@ const CartItems = () => {
   const finalTotal = discountedTotal + shippingFee;
 
   const handleCouponSelect = (coupon) => {
-    setError('');
-    setFreeShippingMessage('');
+    setError("");
+    setFreeShippingMessage("");
     const defaultShippingFee = 100;
     let newShippingFee = defaultShippingFee;
     let newDiscount = 0;
 
-    if (coupon.code === 'FREESHIP' && cartTotal >= coupon.minAmount) {
+    if (coupon.code === "FREESHIP" && cartTotal >= coupon.minAmount) {
       newShippingFee = 0;
-      setFreeShippingMessage('Free shipping applied on orders above ₹999!');
-    } else if (coupon.code === 'DISCOUNT10' && cartTotal >= coupon.minAmount) {
-      newDiscount = coupon.discount;
-    } else if (coupon.code === 'DISCOUNT15' && cartTotal >= coupon.minAmount) {
+      setFreeShippingMessage("Free shipping applied on orders above ₹999!");
+    } else if (cartTotal >= coupon.minAmount) {
       newDiscount = coupon.discount;
     } else {
-      setError('Invalid coupon or conditions not met.');
+      setError("Invalid coupon or conditions not met.");
       return;
     }
 
@@ -149,7 +166,7 @@ const CartItems = () => {
           <div className="cartitems-promocode">
             <p>If you have a promo code, click to select one</p>
             <button onClick={() => setShowCoupons(!showCoupons)}>
-              {showCoupons ? 'Hide Coupons' : 'Apply Coupon'}
+              {showCoupons ? "Hide Coupons" : "Apply Coupon"}
             </button>
             {showCoupons && (
               <div className="coupon-list">
@@ -165,7 +182,7 @@ const CartItems = () => {
                 ))}
               </div>
             )}
-            {error && <p style={{ color: 'red' }}>{error}</p>}
+            {error && <p style={{ color: "red" }}>{error}</p>}
             {discount > 0 && <p>Discount Applied: {discount * 100}%</p>}
             {freeShippingMessage && <p>{freeShippingMessage}</p>}
           </div>
