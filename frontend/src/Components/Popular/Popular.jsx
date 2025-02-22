@@ -5,108 +5,91 @@ import { Link } from 'react-router-dom';
 
 export const Popular = () => {
   const [menu, setMenu] = useState("women");
-  const [womenProducts, setWomenProducts] = useState([]);
-  const [menProducts, setMenProducts] = useState([]);
-  const [kidsProducts, setKidsProducts] = useState([]);
+  const [products, setProducts] = useState([]);
+
+  // Function to fetch products based on category
+  const fetchProducts = (category) => {
+    fetch(`http://localhost:3000/popularin${category}`)
+      .then((response) => response.json())
+      .then((data) => {
+        setProducts(data);
+      })
+      .catch((error) => {
+        console.error(`Error fetching ${category} products:`, error);
+      });
+  };
 
   useEffect(() => {
-    fetch('http://localhost:3000/popularinwomen')
-      .then((response) => response.json())
-      .then((data) => setWomenProducts(data))
-      .catch((error) => console.error('Error fetching popular women products:', error));
+    fetchProducts(menu);
+  }, [menu]); // Fetch data when menu changes
 
-    fetch('http://localhost:3000/popularinmen')
-      .then((response) => response.json())
-      .then((data) => setMenProducts(data))
-      .catch((error) => console.error('Error fetching popular men products:', error));
+  // Automatically switch categories every 5 seconds
+  useEffect(() => {
+    const categoryList = ["women", "men", "kids"];
 
-    fetch('http://localhost:3000/popularinkids')
-      .then((response) => response.json())
-      .then((data) => setKidsProducts(data))
-      .catch((error) => console.error('Error fetching popular kids products:', error));
+    const interval = setInterval(() => {
+      setMenu((prevMenu) => {
+        const currentIndex = categoryList.indexOf(prevMenu);
+        const nextIndex = (currentIndex + 1) % categoryList.length;
+        return categoryList[nextIndex];
+      });
+    }, 5000);
+
+    return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className='popular'>
-      <h1>POPULAR PRODUCTS</h1>
-      <hr />
+    <>
+      {/* Free Shipping Banner */}
+      <div className="free-shipping-banner">
+        <p> Free Shipping on Orders Above ₹999! Shop Now </p>
+      </div>
 
-      {/* Category Navigation Links */}
-      <ul className="popular-menu">
-        <li onClick={() => setMenu("women")}>
-          <Link style={{ textDecoration: 'none', color: menu === "women" ? "black" : "gray" }} to="#">
-            Women
-          </Link>
-          {menu === "women" ? <hr /> : null}
-        </li>
-        <li onClick={() => setMenu("men")}>
-          <Link style={{ textDecoration: 'none', color: menu === "men" ? "black" : "gray" }} to="#">
-            Men
-          </Link>
-          {menu === "men" ? <hr /> : null}
-        </li>
-        <li onClick={() => setMenu("kids")}>
-          <Link style={{ textDecoration: 'none', color: menu === "kids" ? "black" : "gray" }} to="#">
-            Kids
-          </Link>
-          {menu === "kids" ? <hr /> : null}
-        </li>
-      </ul>
+      <div className='popular'>
+        <h1>POPULAR PRODUCTS</h1>
+        <hr />
 
-      {/* Conditionally Render Products Based on Selected Category */}
-      {menu === "women" && (
+        {/* Category Navigation Links */}
+        <ul className="popular-menu">
+          {["women", "men", "kids"].map((category) => (
+            <li key={category} onClick={() => setMenu(category)}>
+              <Link 
+                to="#" 
+                style={{ 
+                  textDecoration: 'none', 
+                  color: menu === category ? "black" : "gray" 
+                }}
+              >
+                {category.charAt(0).toUpperCase() + category.slice(1)}
+              </Link>
+              {menu === category && <hr />}
+            </li>
+          ))}
+        </ul>
+
+        {/* Products Section */}
         <div className="category">
           <div className="popular-item">
-            {womenProducts.map((item, i) => (
-              <div className="product-row" key={i}>
-                <Item 
-                  id={item.id} 
-                  name={item.name} 
-                  image={item.image} 
-                  new_price={item.new_price} 
-                  old_price={item.old_price} 
-                />
-              </div>
-            ))}
+            {products.length > 0 ? (
+              products.map((item, i) => (
+                <div className="product-row" key={i}>
+                  <Item 
+                    id={item.id} 
+                    name={item.name} 
+                    image={item.image} 
+                    new_price={item.new_price} 
+                    old_price={item.old_price} 
+                  />
+                </div>
+              ))
+            ) : (
+              <p>No products available.</p>
+            )}
           </div>
         </div>
-      )}
-
-      {menu === "men" && (
-        <div className="category">
-          <div className="popular-item">
-            {menProducts.map((item, i) => (
-              <div className="product-row" key={i}>
-                <Item 
-                  id={item.id} 
-                  name={item.name} 
-                  image={item.image} 
-                  new_price={item.new_price} 
-                  old_price={item.old_price} 
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {menu === "kids" && (
-        <div className="category">
-          <div className="popular-item">
-            {kidsProducts.map((item, i) => (
-              <div className="product-row" key={i}>
-                <Item 
-                  id={item.id} 
-                  name={item.name} 
-                  image={item.image} 
-                  new_price={item.new_price} 
-                  old_price={item.old_price} 
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+      </div>
+    </>
   );
 };
+
+export default Popular;

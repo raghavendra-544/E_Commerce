@@ -1,3 +1,27 @@
+.free-shipping-banner p {
+    background: linear-gradient(90deg, #D8BFD8, #B39DDB, #9575CD); /* Light purple gradient */
+    color: white;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 12px;
+    border-radius: 5px;
+    animation: slideIn 1s ease-in-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+
+
 .popular {
     display: flex;
     flex-direction: column;

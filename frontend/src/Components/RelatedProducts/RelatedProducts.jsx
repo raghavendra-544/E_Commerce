@@ -55,38 +55,10 @@ const RelatedProducts = () => {
     };
   }, []);
 
-  const handleCategoryClick = (category) => {
-    setActiveCategory(category); // Update active category when clicked
-  };
-
   return (
     <div className='relatedproducts'>
       <h1>Related Products</h1>
       <hr className={`line ${activeCategory ? 'active' : ''}`} />
-
-      <div className="h2">
-      <h2
-        className={activeCategory === 'women' ? 'active' : ''}
-        data-category="women"
-        onClick={() => handleCategoryClick('women')}
-      >
-        Women
-      </h2>
-      <h2
-        className={activeCategory === 'men' ? 'active' : ''}
-        data-category="men"
-        onClick={() => handleCategoryClick('men')}
-      >
-        Men
-      </h2>
-      <h2
-        className={activeCategory === 'kids' ? 'active' : ''}
-        data-category="kids"
-        onClick={() => handleCategoryClick('kids')}
-      >
-        Kids
-      </h2>
-    </div>
 
       {/* Display all categories in one row */}
       <div className="relatedproducts-items-row">
