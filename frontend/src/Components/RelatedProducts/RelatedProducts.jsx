@@ -57,7 +57,7 @@ const RelatedProducts = () => {
 
   return (
     <div className='relatedproducts'>
-      <h1>Related Products</h1>
+      <h1>RELATED PRODUCTS</h1>
       <hr className={`line ${activeCategory ? 'active' : ''}`} />
 
       {/* Display all categories in one row */}

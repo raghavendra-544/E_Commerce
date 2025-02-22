@@ -1,49 +1,68 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import './NewsLetter.css';
+import notifyIcon from '../Assets/notify.png';
+import notificationsIcon from '../Assets/notifications.png';
 
 const NewsLetter = () => {
-    const [email, setEmail] = useState(''); // State to track the email input value
-    const [subscribed, setSubscribed] = useState(false); // State to manage subscription status
-    const [showInput, setShowInput] = useState(true); // State to manage visibility of input and button
+    const [email, setEmail] = useState('');
+    const [showInput, setShowInput] = useState(true);
+    const [message, setMessage] = useState('');
+    const [error, setError] = useState('');
+    const [subscribed, setSubscribed] = useState(false);
 
-    const handleSubscribe = () => {
-        setSubscribed(true); // Set subscribed state to true when button is clicked
-        setShowInput(false); // Hide input and button
-        setEmail(''); // Reset the email input field
+    const validateEmail = (email) => /\S+@\S+\.\S+/.test(email);
+
+    const handleSubscribe = async () => {
+        if (!email) {
+            setError('Email is required');
+            setTimeout(() => setError(''), 3000);
+            return;
+        } else if (!validateEmail(email)) {
+            setError('Please enter a valid email address');
+            setTimeout(() => setError(''), 3000);
+            return;
+        }
+
+        setError('');
+        setMessage("You'll be notified!");
+        setShowInput(false);
+        setSubscribed(true);
+
+        try {
+            const response = await fetch('http://localhost:3000/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            if (!response.ok) throw new Error('Failed to subscribe');
+        } catch (error) {
+            setMessage('Failed to subscribe. Please try again.');
+        }
+
+        setTimeout(() => {
+            setShowInput(true);
+            setMessage('');
+            setEmail('');
+            setSubscribed(false);
+        }, 3000);
     };
 
-    // Reset input and button visibility after 5 seconds
-    useEffect(() => {
-        if (subscribed) {
-            const timer = setTimeout(() => {
-                setSubscribed(false); // Hide subscription message
-                setShowInput(true); // Show input and button again
-            }, 5000); // 5 seconds delay
-
-            return () => clearTimeout(timer); // Cleanup timeout if component unmounts
-        }
-    }, [subscribed]);
-
     return (
-        <div className='newsletter'>
+        <div className={`newsletter ${subscribed ? 'show-notification' : ''}`}>
             <h1>Get Exclusive Offers On Your Email</h1>
             <p>Subscribe to our newsletter and stay updated</p>
-            <div>
-                {/* Show the email input and button only if not subscribed */}
+            {subscribed && <img src={notificationsIcon} alt="Notification" className="notification-icon" />}
+            <div className="newsletter-input-container" style={{ left: '40px' }}>
                 {showInput && (
                     <>
-                        <input 
-                            type="email" 
-                            placeholder='Your Email id' 
-                            value={email} // Bind input value to email state
-                            onChange={(e) => setEmail(e.target.value)} // Update email state on input change
-                        />
+                        <input type="email" placeholder='Your Email id' value={email} onChange={(e) => setEmail(e.target.value)} />
                         <button onClick={handleSubscribe}>Subscribe</button>
+                        {!subscribed && <img src={notifyIcon} alt="Notify" className="notify-icon" />}
                     </>
                 )}
             </div>
-
-            {subscribed && <p className="subscription-message">You'll be notified!</p>}  {/* Show message when subscribed */}
+            {message && <p className="subscription-message" style={{ margin: '5px 0' }}>{message}</p>}
+            {error && <p className="error-message" style={{ margin: '5px 0' }}>{error}</p>}
         </div>
     );
 };

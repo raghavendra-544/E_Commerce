@@ -8,6 +8,7 @@ const Razorpay = require("razorpay");
 require("dotenv").config();
 const { v4: uuidv4 } = require('uuid'); // Import UUID for unique order IDs
 const bcrypt = require('bcrypt');
+const nodemailer = require('nodemailer');
 
 
 const app = express();
@@ -40,6 +41,51 @@ const fetchUser = (req, res, next) => {
         res.status(401).json({ error: "Invalid token" });
     }
 };
+
+// Email Configuration
+const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+        user: process.env.EMAIL_USER, // Your email
+        pass: process.env.EMAIL_PASS  // Your app password
+    }
+});
+
+// API Route to Handle Subscription
+app.post('/subscribe', async (req, res) => {
+    const { email } = req.body;
+
+    if (!email) {
+        return res.status(400).json({ message: 'Email is required' });
+    }
+
+    try {
+        await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: email,
+            subject: '🎉 Welcome to the FashionMart Family!',
+            text: `Hey there! 👋
+
+We’re absolutely thrilled to have you on board! 🎊 Your subscription to FashionMart’s newsletter means you’ll be the first to know about exclusive deals, trend alerts, and special discounts—straight to your inbox! 
+
+✨ What to Expect?  
+- 🔥 Sneak peeks at our latest collections  
+- 💸 Special discounts just for subscribers  
+- 🎁 Surprise giveaways & early access to sales  
+
+We promise to keep things exciting and spam-free! If you ever have questions or just want to say hi, feel free to reply—we’d love to hear from you.  
+
+Stay stylish,  
+The FashionMart Team 👗✨`
+        });
+
+        return res.status(200).json({ message: "Subscription successful! You'll be notified." });
+    } catch (error) {
+        console.error('Error sending email:', error);
+        return res.status(500).json({ message: 'Failed to send email. Please try again.' });
+    }
+});
+
 
 // ✅ Fetch all orders (No Auth Required)
 app.get("/admin/orders", async (req, res) => {

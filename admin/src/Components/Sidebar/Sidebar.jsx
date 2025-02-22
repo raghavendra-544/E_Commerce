@@ -4,7 +4,6 @@ import './Sidebar.css'
 import { Link } from 'react-router-dom'
 import add_product_icon from '../../assets/Product_Cart.svg'
 import list_product_icon from '../../assets/Product_list_icon.svg'
-import Product from './../../../../frontend/src/Pages/Product';
 import package_order_icon from '../../assets/package_order.svg'
 
 const Sidebar = () => {
@@ -27,7 +26,7 @@ const Sidebar = () => {
         <Link to={'/orders'} style={{textDecoration:"none"}}>
         <div className="sidebar-item">
             <img src={package_order_icon} alt="" />
-            <p>Orders</p>
+            <p>Orders List</p>
         </div>
 
         </Link>

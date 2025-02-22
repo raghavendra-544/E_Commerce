@@ -1,14 +1,15 @@
+/* Base styles */
 .place-order {
   display: flex;
-  align-items: flex-start; /* Use flex-start to ensure alignment at the top */
+  align-items: flex-start;
   justify-content: space-between;
   gap: 50px;
-  margin-top: 50px; /* Reduced top margin by 50px */
+  margin-top: 50px;
 }
 
 .place-order-left {
   width: 100%;
-  max-width: 500px; /* Set the max width to 500px */
+  max-width: 500px;
 }
 
 .place-order-left .title {
@@ -19,14 +20,13 @@
 
 .place-order-left input {
   margin-bottom: 15px;
-  width: calc(100% - 20px); /* Reduced width by 20px */
+  width: calc(100% - 20px);
   padding: 10px;
   border: 1px solid #c5c5c5;
   border-radius: 4px;
   outline-color: tomato;
 }
 
-/* Adjust the layout of the multi-fields */
 .place-order-left .multi-fields {
   display: flex;
   gap: 10px;
@@ -34,23 +34,103 @@
 }
 
 .place-order-left .multi-fields input {
-  flex: 1 1 48%; /* Ensure each input takes up 48% of the available width */
-  min-width: 180px; /* Prevent inputs from shrinking too much */
-  width: calc(100% - 20px); /* Reduced width by 20px for consistency */
+  flex: 1 1 48%;
+  min-width: 180px;
+  width: calc(100% - 20px);
 }
 
 .place-order-right {
   width: 100%;
   max-width: max(40%, 500px);
-  margin-bottom: 150px; /* Added margin-bottom of 150px */
+  margin-bottom: 150px;
 }
+
+/* Phone input customization */
 .react-tel-input .form-control {
   font-family: 'Poppins', sans-serif;
 }
+
 .react-tel-input .flag-dropdown {
   border-radius: 4px 0 0 4px;
   font-family: 'Poppins', sans-serif;
 }
+
 .react-tel-input {
   font-family: 'Poppins', sans-serif;
+}
+
+/* For screens up to 1024px */
+@media (max-width: 1024px) {
+  .place-order {
+    gap: 30px;
+  }
+
+  .place-order-left .title {
+    font-size: 26px;
+  }
+
+  .place-order-left input,
+  .place-order-left .multi-fields input {
+    width: calc(100% - 15px);
+    padding: 8px;
+  }
+
+  .place-order-left .multi-fields {
+    gap: 8px;
+  }
+}
+
+/* For screens up to 800px */
+@media (max-width: 800px) {
+  .place-order {
+    gap: 20px;
+  }
+
+  .place-order-left .title {
+    font-size: 22px;
+  }
+
+  .place-order-left input,
+  .place-order-left .multi-fields input {
+    width: 100%;
+    padding: 6px;
+  }
+
+  .place-order-left .multi-fields {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .place-order-right {
+    margin-bottom: 100px;
+  }
+}
+
+/* For screens up to 500px */
+@media (max-width: 500px) {
+  .place-order {
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .place-order-left, .place-order-right {
+    max-width: 100%;
+    padding: 0 10px;
+  }
+
+  .place-order-left .title {
+    font-size: 18px;
+    margin-bottom: 30px;
+  }
+
+  .place-order-left input,
+  .place-order-left .multi-fields input {
+    font-size: 14px;
+    padding: 5px;
+  }
+
+  .place-order-right {
+    margin-bottom: 50px;
+  }
 }

@@ -1,4 +1,4 @@
-.sidebar{
+.sidebar {
     display: flex;
     flex-direction: column;
     padding-top: 30px;
@@ -8,7 +8,8 @@
     height: 100vh;
     background: white;
 }
-.sidebar-item{
+
+.sidebar-item {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -19,18 +20,64 @@
     gap: 20px;
     cursor: pointer;
 }
-@media(max-width:800px) {
-    .sidebar{
-        padding: 30px 0px ;
+
+/* Tablet screens (max-width: 1280px) */
+@media (max-width: 1280px) {
+    .sidebar {
+        max-width: 220px;
+    }
+
+    .sidebar-item {
+        padding: 6px 12px;
+    }
+}
+
+/* Smaller tablets and large mobiles (max-width: 1024px) */
+@media (max-width: 1024px) {
+    .sidebar {
+        max-width: 200px;
+    }
+
+    .sidebar-item {
+        gap: 15px;
+        padding: 5px 10px;
+    }
+}
+
+/* Mobile screens (max-width: 800px) */
+@media (max-width: 800px) {
+    .sidebar {
+        padding: 30px 0;
         flex-direction: row;
         width: 100%;
         max-width: none;
         height: auto;
         justify-content: center;
     }
-    .sidebar-item{
-        margin: 0px;
 
+    .sidebar-item {
+        margin: 0px;
+        padding: 8px;
+        font-size: 14px;
+        gap: 15px;
     }
-    
+}
+
+/* Small mobile screens (max-width: 500px) */
+@media (max-width: 500px) {
+    .sidebar {
+        flex-direction: column;
+        align-items: center;
+        padding: 15px 0;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar-item {
+        width: 100%;
+        padding: 8px;
+        font-size: 12px;
+        gap: 10px;
+        justify-content: flex-start;
+    }
 }
