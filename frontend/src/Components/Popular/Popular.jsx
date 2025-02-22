@@ -42,7 +42,7 @@ export const Popular = () => {
     <>
       {/* Free Shipping Banner */}
       <div className="free-shipping-banner">
-        <p> Free Shipping on Orders Above ₹999! Shop Now </p>
+        <p> Free Shipping on Orders Above ₹999! Shop Now &#128666;</p>
       </div>
 
       <div className='popular'>
