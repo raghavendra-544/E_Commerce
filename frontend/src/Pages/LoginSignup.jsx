@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './CSS/LoginSignup.css';
-import BACKEND_URL from '../config';
+import BACKEND_URL from '../Components/config';
 
 const LoginSignup = () => {
   const [state, setState] = useState("Login");

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './CSS/MyOrders.css';
 import packageOrderImage from '../Components/Assets/package_order.svg';
-import BACKEND_URL from '../config';
+import BACKEND_URL from '../Components/config';
 
 const MyOrders = () => {
     const [orders, setOrders] = useState([]);

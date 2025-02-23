@@ -1,5 +1,5 @@
 import React, { createContext, useEffect, useState } from "react";
-import BACKEND_URL from '../config';
+import BACKEND_URL from '../Components/config';
 
 export const ShopContext = createContext(null);
 
