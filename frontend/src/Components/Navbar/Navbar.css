@@ -275,11 +275,11 @@
 
     .nav-logo img {
         margin-left: -6px;
-        width: 32px; /* Increased logo size */
+        width: 36px; /* Increased logo size */
     }
 
     .nav-logo p {
-        font-size: 18px; /* Increased font size */
+        font-size: 20px; /* Increased font size */
         margin-top: 20px;
     }
 
@@ -301,7 +301,7 @@
 
     .nav-menu-visible {
         display: flex;
-        margin-top: 5px; /* Increased margin */
+        margin-top: 10px; /* Increased margin */
     }
 
     .nav-menu li {
@@ -310,7 +310,7 @@
     }
 
     .nav-login-cart {
-        gap: 2px; /* Increased gap */
+        gap: 5px; /* Increased gap */
         transform: scale(1); /* Restored scale */
     }
 
