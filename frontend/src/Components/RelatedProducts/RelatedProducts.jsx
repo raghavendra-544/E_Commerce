@@ -15,17 +15,17 @@ const RelatedProducts = () => {
   };
 
   useEffect(() => {
-    fetch('process.env.VITE_BACKEND_URL/popularinwomen') // Adjust your API endpoint
+    fetch('process.env.REACT_APP_BACKEND_URL/popularinwomen') // Adjust your API endpoint
       .then((response) => response.json())
       .then((data) => setWomenProducts(getRandomProducts(data)))
       .catch((error) => console.error('Error fetching related women products:', error));
 
-    fetch('process.env.VITE_BACKEND_URL/popularinmen') // Adjust your API endpoint
+    fetch('process.env.REACT_APP_BACKEND_URL/popularinmen') // Adjust your API endpoint
       .then((response) => response.json())
       .then((data) => setMenProducts(getRandomProducts(data)))
       .catch((error) => console.error('Error fetching related men products:', error));
 
-    fetch('process.env.VITE_BACKEND_URL/popularinkids') // Adjust your API endpoint
+    fetch('process.env.REACT_APP_BACKEND_URL/popularinkids') // Adjust your API endpoint
       .then((response) => response.json())
       .then((data) => setKidsProducts(getRandomProducts(data)))
       .catch((error) => console.error('Error fetching related kids products:', error));
