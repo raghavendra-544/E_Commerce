@@ -1,4 +1,5 @@
 import React, { createContext, useEffect, useState } from "react";
+import BACKEND_URL from '../config';
 
 export const ShopContext = createContext(null);
 
@@ -16,13 +17,13 @@ const ShopContextProvider = ({ children }) => {
     useEffect(() => {
         const fetchProductsAndCart = async () => {
             try {
-                const productResponse = await fetch("process.env.REACT_APP_BACKEND_URL/allproducts");
+                const productResponse = await fetch(`${BACKEND_URL}/allproducts`);
                 if (!productResponse.ok) throw new Error('Failed to fetch products');
                 const productData = await productResponse.json();
                 setAll_Product(Array.isArray(productData) ? productData : []);
     
                 if (localStorage.getItem("auth-token")) {
-                    const cartResponse = await fetch("process.env.REACT_APP_BACKEND_URL/getcart", {
+                    const cartResponse = await fetch(`${BACKEND_URL}/getcart`, {
                         method: "GET",
                         headers: {
                             Accept: "application/json",
@@ -73,7 +74,7 @@ const ShopContextProvider = ({ children }) => {
     
         if (localStorage.getItem("auth-token")) {
             try {
-                await fetch("process.env.REACT_APP_BACKEND_URL/addtocart", {
+                await fetch(`${BACKEND_URL}/addtocart`, {
                     method: "POST",
                     headers: {
                         Accept: "application/json",
@@ -97,7 +98,7 @@ const ShopContextProvider = ({ children }) => {
     
         if (localStorage.getItem("auth-token")) {
             try {
-                await fetch("process.env.REACT_APP_BACKEND_URL/removefromcart", {
+                await fetch(`${BACKEND_URL}/removefromcart`, {
                     method: "POST",
                     headers: {
                         Accept: "application/json",
@@ -117,7 +118,7 @@ const ShopContextProvider = ({ children }) => {
     
         if (localStorage.getItem("auth-token")) {
             try {
-                await fetch("process.env.REACT_APP_BACKEND_URL/deletefromcart", {
+                await fetch(`${BACKEND_URL}/deletefromcart`, {
                     method: "POST",
                     headers: {
                         Accept: "application/json",

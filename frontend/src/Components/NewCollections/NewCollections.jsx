@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import './NewCollections.css';
 import Item from '../Item/Item';
+import BACKEND_URL from '../config';
 
 const NewCollections = () => {
   const [new_collection, setNew_collection] = useState([]);
 
   useEffect(() => {
-    fetch('process.env.REACT_APP_BACKEND_URL/newcollections')
+    fetch(`${BACKEND_URL}/newcollections`)
       .then((response) => response.json())
       .then((data) => {
         // Assuming each item has a 'date' field. Sort by date descending

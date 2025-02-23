@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
 import { v4 as uuidv4 } from "uuid";
 import "./PlaceOrder.css";
+import BACKEND_URL from '../config';
 
 const PlaceOrder = () => {
   const { cartItems, clearCart } = useContext(ShopContext);
@@ -43,7 +44,7 @@ const PlaceOrder = () => {
     const orderId = uuidv4();
 
     try {
-      const response = await fetch("process.env.REACT_APP_BACKEND_URL/razorpay/order", {
+      const response = await fetch(`${BACKEND_URL}/razorpay/order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: finalTotal, currency: "INR", items: cartItems }),
@@ -92,7 +93,7 @@ const PlaceOrder = () => {
     console.log("Order Data Sent to Backend:", orderData);
 
     try {
-      const response = await fetch("process.env.REACT_APP_BACKEND_URL/saveorder", {
+      const response = await fetch(`${BACKEND_URL}/saveorder`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

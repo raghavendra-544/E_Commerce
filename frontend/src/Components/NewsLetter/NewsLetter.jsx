@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import './NewsLetter.css';
 import notifyIcon from '../Assets/notify.png';
 import notificationsIcon from '../Assets/notifications.png';
+import BACKEND_URL from '../config';
 
 const NewsLetter = () => {
     const [email, setEmail] = useState('');
@@ -29,7 +30,7 @@ const NewsLetter = () => {
         setSubscribed(true);
 
         try {
-            const response = await fetch('process.env.REACT_APP_BACKEND_URL/subscribe', {
+            const response = await fetch(`${BACKEND_URL}/subscribe`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email })

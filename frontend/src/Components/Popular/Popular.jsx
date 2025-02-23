@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './Popular.css';
 import Item from '../Item/Item';
 import { Link } from 'react-router-dom';
+import BACKEND_URL from '../config';
 
 export const Popular = () => {
   const [menu, setMenu] = useState("women");
@@ -9,7 +10,7 @@ export const Popular = () => {
 
   // Function to fetch products based on category
   const fetchProducts = (category) => {
-    fetch(`process.env.REACT_APP_BACKEND_URL/popularin${category}`)
+    fetch(`${BACKEND_URL}/popularin${category}`)
       .then((response) => response.json())
       .then((data) => {
         setProducts(data);
