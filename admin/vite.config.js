@@ -5,7 +5,11 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 5173,
-    strictPort: true, // Prevents switching to another port
+    port: import.meta.env.PORT || 5173, // Use Render's provided PORT
+    strictPort: true, 
+    host: true, // Allows external access
+  },
+  build: {
+    outDir: "dist", // Ensure correct output folder
   }
 })
