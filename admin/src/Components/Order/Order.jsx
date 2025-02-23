@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "./Order.css"; // Ensure CSS file is linked
 import packageOrderImage from "../../assets/package_order.svg"; // Default order image
+import BACKEND_URL from '../config';
 
 const AdminOrders = () => {
     const [orders, setOrders] = useState([]);
@@ -13,7 +14,7 @@ const AdminOrders = () => {
 
     const fetchOrders = async () => {
         try {
-            const response = await fetch("import.meta.env.VITE_BACKEND_URL/admin/orders", {
+            const response = await fetch(`${BACKEND_URL}/admin/orders`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json"
@@ -43,7 +44,7 @@ const AdminOrders = () => {
         );
     
         try {
-            const response = await fetch(`import.meta.env.VITE_BACKEND_URL/admin/orders/${orderId}`, {
+            const response = await fetch(`${BACKEND_URL}/admin/orders/${orderId}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json"
@@ -72,7 +73,7 @@ const AdminOrders = () => {
 
     const deleteOrder = async (orderId) => {
         try {
-            const response = await fetch(`import.meta.env.VITE_BACKEND_URL/admin/orders/${orderId}`, {
+            const response = await fetch(`${BACKEND_URL}/admin/orders/${orderId}`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json"

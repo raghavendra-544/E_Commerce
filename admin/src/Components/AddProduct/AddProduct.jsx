@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import './AddProduct.css'
 import upload_area from '../../assets/upload_area.svg'
-import { category } from 'eslint-plugin-react/lib/rules/jsx-props-no-spread-multi';
+import BACKEND_URL from '../config'
 
 const AddProduct = () => {
     const [image,setImage]=useState(false);
@@ -27,7 +27,7 @@ const AddProduct = () => {
         let formData  = new FormData();
         formData.append('product',image);
 
-        await fetch('import.meta.env.VITE_BACKEND_URL/upload',{
+        await fetch(`${BACKEND_URL}/upload`,{
             method:'POST',
             headers:{
                 Accept:'application/json',
@@ -39,7 +39,7 @@ const AddProduct = () => {
         {
             product.image=responseData.image_url;
             console.log(product);
-            await fetch('import.meta.env.VITE_BACKEND_URL/addproduct',{
+            await fetch(`${BACKEND_URL}/addproduct`,{
                 method:'POST',
                 headers:{
                     Accept:'application/json',
