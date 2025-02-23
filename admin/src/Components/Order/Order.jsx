@@ -13,7 +13,7 @@ const AdminOrders = () => {
 
     const fetchOrders = async () => {
         try {
-            const response = await fetch("process.env.VITE_BACKEND_URL/admin/orders", {
+            const response = await fetch("import.meta.env.VITE_BACKEND_URL/admin/orders", {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json"
@@ -43,7 +43,7 @@ const AdminOrders = () => {
         );
     
         try {
-            const response = await fetch(`process.env.VITE_BACKEND_URL/admin/orders/${orderId}`, {
+            const response = await fetch(`import.meta.env.VITE_BACKEND_URL/admin/orders/${orderId}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json"
@@ -72,7 +72,7 @@ const AdminOrders = () => {
 
     const deleteOrder = async (orderId) => {
         try {
-            const response = await fetch(`process.env.VITE_BACKEND_URL/admin/orders/${orderId}`, {
+            const response = await fetch(`import.meta.env.VITE_BACKEND_URL/admin/orders/${orderId}`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json"
