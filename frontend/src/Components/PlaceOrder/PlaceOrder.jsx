@@ -43,7 +43,7 @@ const PlaceOrder = () => {
     const orderId = uuidv4();
 
     try {
-      const response = await fetch("http://localhost:3000/razorpay/order", {
+      const response = await fetch("process.env.VITE_BACKEND_URL/razorpay/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: finalTotal, currency: "INR", items: cartItems }),
@@ -92,7 +92,7 @@ const PlaceOrder = () => {
     console.log("Order Data Sent to Backend:", orderData);
 
     try {
-      const response = await fetch("http://localhost:3000/saveorder", {
+      const response = await fetch("process.env.VITE_BACKEND_URL/saveorder", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

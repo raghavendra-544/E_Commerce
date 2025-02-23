@@ -16,13 +16,13 @@ const ShopContextProvider = ({ children }) => {
     useEffect(() => {
         const fetchProductsAndCart = async () => {
             try {
-                const productResponse = await fetch("http://localhost:3000/allproducts");
+                const productResponse = await fetch("process.env.VITE_BACKEND_URL/allproducts");
                 if (!productResponse.ok) throw new Error('Failed to fetch products');
                 const productData = await productResponse.json();
                 setAll_Product(Array.isArray(productData) ? productData : []);
     
                 if (localStorage.getItem("auth-token")) {
-                    const cartResponse = await fetch("http://localhost:3000/getcart", {
+                    const cartResponse = await fetch("process.env.VITE_BACKEND_URL/getcart", {
                         method: "GET",
                         headers: {
                             Accept: "application/json",
@@ -73,7 +73,7 @@ const ShopContextProvider = ({ children }) => {
     
         if (localStorage.getItem("auth-token")) {
             try {
-                await fetch("http://localhost:3000/addtocart", {
+                await fetch("process.env.VITE_BACKEND_URL/addtocart", {
                     method: "POST",
                     headers: {
                         Accept: "application/json",
@@ -97,7 +97,7 @@ const ShopContextProvider = ({ children }) => {
     
         if (localStorage.getItem("auth-token")) {
             try {
-                await fetch("http://localhost:3000/removefromcart", {
+                await fetch("process.env.VITE_BACKEND_URL/removefromcart", {
                     method: "POST",
                     headers: {
                         Accept: "application/json",
@@ -117,7 +117,7 @@ const ShopContextProvider = ({ children }) => {
     
         if (localStorage.getItem("auth-token")) {
             try {
-                await fetch("http://localhost:3000/deletefromcart", {
+                await fetch("process.env.VITE_BACKEND_URL/deletefromcart", {
                     method: "POST",
                     headers: {
                         Accept: "application/json",

@@ -53,7 +53,7 @@ const LoginSignup = () => {
     if (!validateForm()) return;
 
     try {
-      const response = await fetch('http://localhost:3000/login', {
+      const response = await fetch('process.env.VITE_BACKEND_URL/login', {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
@@ -88,7 +88,7 @@ const LoginSignup = () => {
     if (!validateForm()) return;
 
     try {
-      const response = await fetch('http://localhost:3000/signup', {
+      const response = await fetch('process.env.VITE_BACKEND_URL/signup', {
         method: 'POST',
         headers: {
           'Accept': 'application/json',

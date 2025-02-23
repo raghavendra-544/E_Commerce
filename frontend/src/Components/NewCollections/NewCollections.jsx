@@ -6,7 +6,7 @@ const NewCollections = () => {
   const [new_collection, setNew_collection] = useState([]);
 
   useEffect(() => {
-    fetch('http://localhost:3000/newcollections')
+    fetch('process.env.VITE_BACKEND_URL/newcollections')
       .then((response) => response.json())
       .then((data) => {
         // Assuming each item has a 'date' field. Sort by date descending

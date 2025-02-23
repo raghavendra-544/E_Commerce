@@ -9,7 +9,7 @@ const MyOrders = () => {
     const fetchOrders = async () => {
         try {
             console.log("Fetching orders...");
-            const response = await fetch('http://localhost:3000/myorders', {
+            const response = await fetch('process.env.VITE_BACKEND_URL/myorders', {
                 method: 'GET',
                 headers: {
                     'auth-token': localStorage.getItem('auth-token'),
@@ -91,7 +91,7 @@ const MyOrders = () => {
                                     {(Array.isArray(order.items) ? order.items : []).map((item, index) => (
                                         <div key={index} className="order-item">
                                             <img 
-                                                src={item.image ? `http://localhost:3000/images/${item.image}` : packageOrderImage}  
+                                                src={item.image ? `process.env.VITE_BACKEND_URL/images/${item.image}` : packageOrderImage}  
                                                 onError={(e) => e.target.src = packageOrderImage}  
                                                 alt={item.name || 'Product Image'}  
                                                 className="order-item-image"  

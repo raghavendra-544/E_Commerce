@@ -9,7 +9,7 @@ export const Popular = () => {
 
   // Function to fetch products based on category
   const fetchProducts = (category) => {
-    fetch(`http://localhost:3000/popularin${category}`)
+    fetch(`process.env.VITE_BACKEND_URL/popularin${category}`)
       .then((response) => response.json())
       .then((data) => {
         setProducts(data);

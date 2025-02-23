@@ -29,7 +29,7 @@ const NewsLetter = () => {
         setSubscribed(true);
 
         try {
-            const response = await fetch('http://localhost:3000/subscribe', {
+            const response = await fetch('process.env.VITE_BACKEND_URL/subscribe', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email })
