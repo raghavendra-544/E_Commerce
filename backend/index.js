@@ -9,6 +9,8 @@ require("dotenv").config();
 const { v4: uuidv4 } = require('uuid'); // Import UUID for unique order IDs
 const bcrypt = require('bcrypt');
 const nodemailer = require('nodemailer');
+const { v2: cloudinary } = require('cloudinary');
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
 
 
 const app = express();
@@ -147,36 +149,28 @@ mongoose.connect(process.env.MONGO_URL, {
 // Routes
 app.get("/", (req, res) => res.send("Express App is Running"));
 
-// Image Upload Setup
-const storage = multer.diskStorage({
-    destination: './upload/images',
-    filename: (req, file, cb) => {
-        cb(null, `${file.fieldname}_${Date.now()}${path.extname(file.originalname)}`);
+// Configure Cloudinary
+cloudinary.config({
+    cloud_name: process.env.CLOUD_NAME,
+    api_key: process.env.API_KEY,
+    api_secret: process.env.API_SECRET,
+});
+
+// Cloudinary Storage for Multer
+const storage = new CloudinaryStorage({
+    cloudinary,
+    params: {
+        folder: 'ecommerce-products', // Folder in Cloudinary
+        allowed_formats: ['jpg', 'jpeg', 'png'],
     },
 });
 const upload = multer({ storage });
-app.use('/images', express.static('upload/images'));
-
-// Image Upload Endpoint
-app.post("/upload", upload.single('product'), (req, res) => {
-    // Check if a file was uploaded
-    if (!req.file) {
-        return res.status(400).json({ success: 0, message: "No file uploaded." });
-    }
-
-    // Respond with the image URL if file upload is successful
-    res.json({
-        success: 1,
-        image_url: `${req.protocol}://${req.get('host')}/images/${req.file.filename}`
-
-    });
-});
 
 // Product Schema
 const Product = mongoose.model("Product", {
     id: { type: Number, required: true },
     name: { type: String, required: true },
-    image: { type: String, required: true },
+    image: { type: String, required: true }, // Cloudinary URL
     category: { type: String, required: true },
     new_price: { type: Number, required: true },
     old_price: { type: Number, required: true },
@@ -184,22 +178,37 @@ const Product = mongoose.model("Product", {
     available: { type: Boolean, default: true },
 });
 
+// Image Upload Endpoint
+app.post("/upload", upload.single('product'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ success: 0, message: "No file uploaded." });
+        }
+        res.json({ success: 1, image_url: req.file.path });
+    } catch (error) {
+        console.error("Upload error:", error);
+        res.status(500).json({ success: 0, message: "Image upload failed" });
+    }
+});
+
 // Add Product Endpoint
 app.post('/addproduct', async (req, res) => {
     try {
-        let products = await Product.find({});
-        let id = (products.length > 0) ? products[products.length - 1].id + 1 : 1;
+        let id = await Product.countDocuments() + 1;
+
         const product = new Product({
             id,
             name: req.body.name,
-            image: req.body.image,
+            image: req.body.image, // Cloudinary URL
             category: req.body.category,
             new_price: req.body.new_price,
             old_price: req.body.old_price,
         });
+
         await product.save();
         res.json({ success: true, product });
     } catch (error) {
+        console.error("Error adding product:", error);
         res.status(500).json({ error: "Error adding product" });
     }
 });
@@ -219,7 +228,6 @@ app.get('/allproducts', async (req, res) => {
     try {
         const products = await Product.find({});
         res.json(products);
-        console.log("All Products Fetched");
     } catch (error) {
         res.status(500).json({ error: "Error fetching products" });
     }
