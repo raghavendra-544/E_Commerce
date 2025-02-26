@@ -6,7 +6,7 @@ import BACKEND_URL from '../config';
 
 const ListProduct = () => {
     const [allproducts, setAllProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(true); // Added loading state
 
     // Fetch product data from backend
     const fetchInfo = async () => {
@@ -21,29 +21,13 @@ const ListProduct = () => {
         } catch (error) {
             console.error('Network error:', error);
         } finally {
-            setLoading(false);
+            setLoading(false); // Stop loading after fetching
         }
     };
 
-    // Fetch uploaded images from backend
-    const fetchUploadedImages = async () => {
-        try {
-            const response = await fetch(`${BACKEND_URL}/upload`);
-            if (response.ok) {
-                const data = await response.json();
-                console.log("Uploaded images:", data);
-            } else {
-                console.error('Error fetching uploaded images:', response.statusText);
-            }
-        } catch (error) {
-            console.error('Network error:', error);
-        }
-    };
-
-    // Fetch products and uploaded images when component mounts
+    // Fetch products when component mounts
     useEffect(() => {
         fetchInfo();
-        fetchUploadedImages();
     }, []);
 
     // Remove product
