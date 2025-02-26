@@ -11,7 +11,7 @@ const ListProduct = () => {
     // Fetch product data from backend
     const fetchInfo = async () => {
         try {
-            const response = await fetch(`${BACKEND_URL}/upload`);
+            const response = await fetch(`${BACKEND_URL}/allproducts`);
             if (response.ok) {
                 const data = await response.json();
                 setAllProducts(data);
@@ -25,9 +25,25 @@ const ListProduct = () => {
         }
     };
 
-    // Fetch products when component mounts
+    // Fetch uploaded images from backend
+    const fetchUploadedImages = async () => {
+        try {
+            const response = await fetch(`${BACKEND_URL}/upload`);
+            if (response.ok) {
+                const data = await response.json();
+                console.log("Uploaded images:", data);
+            } else {
+                console.error('Error fetching uploaded images:', response.statusText);
+            }
+        } catch (error) {
+            console.error('Network error:', error);
+        }
+    };
+
+    // Fetch products and uploaded images when component mounts
     useEffect(() => {
         fetchInfo();
+        fetchUploadedImages();
     }, []);
 
     // Remove product
