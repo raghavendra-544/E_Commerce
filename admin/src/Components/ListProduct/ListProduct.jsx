@@ -3,14 +3,15 @@ import React, { useEffect, useState } from 'react';
 import './ListProduct.css';
 import cross_icon from '../../assets/cross_icon.png';
 import BACKEND_URL from '../config';
+
 const ListProduct = () => {
     const [allproducts, setAllProducts] = useState([]);
-    const [loading, setLoading] = useState(true); // Added loading state
+    const [loading, setLoading] = useState(true);
 
     // Fetch product data from backend
     const fetchInfo = async () => {
         try {
-            const response = await fetch(`${BACKEND_URL}/allproducts`);
+            const response = await fetch(`${BACKEND_URL}/upload`);
             if (response.ok) {
                 const data = await response.json();
                 setAllProducts(data);
@@ -20,7 +21,7 @@ const ListProduct = () => {
         } catch (error) {
             console.error('Network error:', error);
         } finally {
-            setLoading(false); // Stop loading after fetching
+            setLoading(false);
         }
     };
 
