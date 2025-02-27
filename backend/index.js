@@ -136,8 +136,6 @@ app.delete("/admin/orders/:orderId", async (req, res) => {
     }
 });
 
-
-
 // MongoDB Connection
 mongoose.connect(process.env.MONGO_URL, {
     useNewUrlParser: true,
@@ -160,7 +158,7 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
     cloudinary,
     params: {
-        folder: 'ecommerce-products', // Folder in Cloudinary
+        folder: 'ecommerce-products',
         allowed_formats: ['jpg', 'jpeg', 'png'],
     },
 });
@@ -168,7 +166,6 @@ const upload = multer({ storage });
 
 // Product Schema
 const Product = mongoose.model("Product", {
-    id: { type: Number, required: true },
     name: { type: String, required: true },
     image: { type: String, required: true }, // Cloudinary URL
     category: { type: String, required: true },
@@ -194,12 +191,9 @@ app.post("/upload", upload.single('product'), async (req, res) => {
 // Add Product Endpoint
 app.post('/addproduct', async (req, res) => {
     try {
-        let id = await Product.countDocuments() + 1;
-
         const product = new Product({
-            id,
             name: req.body.name,
-            image: req.body.image, // Cloudinary URL
+            image: req.body.image,
             category: req.body.category,
             new_price: req.body.new_price,
             old_price: req.body.old_price,
@@ -216,9 +210,24 @@ app.post('/addproduct', async (req, res) => {
 // Remove Product Endpoint
 app.post('/removeproduct', async (req, res) => {
     try {
-        await Product.findOneAndDelete({ id: req.body.id });
-        res.json({ success: true });
+        const product = await Product.findById(req.body.id);
+        if (!product) {
+            return res.status(404).json({ error: "Product not found" });
+        }
+
+        // Extract Cloudinary public_id from image URL
+        const imageUrl = product.image;
+        const publicId = imageUrl.split('/').slice(-2).join('/').split('.')[0];
+
+        // Delete image from Cloudinary
+        await cloudinary.uploader.destroy(publicId);
+
+        // Delete product from database
+        await Product.findByIdAndDelete(req.body.id);
+
+        res.json({ success: true, message: "Product and image deleted successfully" });
     } catch (error) {
+        console.error("Error removing product:", error);
         res.status(500).json({ error: "Error removing product" });
     }
 });
