@@ -24,21 +24,24 @@ const ListProduct = () => {
         }
     };
 
+    // Fetch products when component mounts
     useEffect(() => {
         fetchInfo();
     }, []);
 
     // Remove product
-    const remove_product = async (id) => {
+    const remove_product = async (_id) => {
         try {
             const response = await fetch(`${BACKEND_URL}/removeproduct`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id }),
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ id: _id }),
             });
 
             if (response.ok) {
-                await fetchInfo(); // Refresh product list
+                fetchInfo(); // Refresh product list
             } else {
                 console.error('Failed to remove product:', response.statusText);
             }
@@ -66,15 +69,15 @@ const ListProduct = () => {
                     allproducts.length === 0 ? (
                         <p>No products available</p>
                     ) : (
-                        allproducts.map((product, index) => (
-                            <div key={index} className="listproduct-format-main listproduct-format">
-                                <img src={product.image} alt="Product" className="listproduct-product-icon" />
+                        allproducts.map((product) => (
+                            <div key={product._id} className="listproduct-format-main listproduct-format">
+                                <img src={product.image} alt="" className="listproduct-product-icon" />
                                 <p>{product.name}</p>
                                 <p>₹{product.old_price}</p>
                                 <p>₹{product.new_price}</p>
                                 <p>{product.category}</p>
                                 <img
-                                    onClick={() => remove_product(product.id)}
+                                    onClick={() => remove_product(product._id)} // Fix: Using _id now
                                     className='listproduct-remove-icon'
                                     src={cross_icon}
                                     alt="remove"
