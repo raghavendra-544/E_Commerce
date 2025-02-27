@@ -166,6 +166,7 @@ const upload = multer({ storage });
 
 // Product Schema
 const Product = mongoose.model("Product", {
+    id: { type: Number, required: true },
     name: { type: String, required: true },
     image: { type: String, required: true }, // Cloudinary URL
     category: { type: String, required: true },
@@ -191,9 +192,12 @@ app.post("/upload", upload.single('product'), async (req, res) => {
 // Add Product Endpoint
 app.post('/addproduct', async (req, res) => {
     try {
+        let id = await Product.countDocuments() + 1;
+
         const product = new Product({
+            id,
             name: req.body.name,
-            image: req.body.image,
+            image: req.body.image, // Cloudinary URL
             category: req.body.category,
             new_price: req.body.new_price,
             old_price: req.body.old_price,
@@ -231,6 +235,7 @@ app.post('/removeproduct', async (req, res) => {
         res.status(500).json({ error: "Error removing product" });
     }
 });
+
 
 // Get All Products Endpoint
 app.get('/allproducts', async (req, res) => {
