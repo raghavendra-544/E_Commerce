@@ -251,7 +251,7 @@ app.get('/allproducts', async (req, res) => {
 app.get('/newcollections', async (req, res) => {
     try {
         const products = await Product.find({});
-        const newCollection = products.slice(-8);
+        const newCollection = products.slice(-12);
         res.json(newCollection);
         console.log("NewCollections Fetched");
     } catch (error) {
