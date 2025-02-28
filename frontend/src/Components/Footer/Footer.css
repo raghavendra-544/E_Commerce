@@ -16,6 +16,10 @@
   gap: 20px;
 }
 
+.footer-logo img {
+  width: 45px;
+}
+
 .footer-logo p {
   color: #383838;
   font-size: 42px; /* Slightly reduced for better adaptability */
@@ -92,7 +96,7 @@
   }
 
   .footer-logo img {
-      width: 55px;
+      width: 45px;
   }
 
   .footer-logo p {

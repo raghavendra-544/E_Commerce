@@ -169,7 +169,7 @@ const CartItems = () => {
                 <p>
                   {shippingDiscount > 0 && (
                     <span style={{ textDecoration: "line-through", color: "red", marginRight: "10px" }}>
-                      ₹{shippingFee.toFixed(2)}
+                      ₹100
                     </span>
                   )}
                   ₹{discountedShipping.toFixed(2)}
