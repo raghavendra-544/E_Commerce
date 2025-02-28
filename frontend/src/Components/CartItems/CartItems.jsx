@@ -148,16 +148,20 @@ const CartItems = () => {
             <div>
               <div className="cartitems-total-item">
                 <p>Subtotal</p>
-                <div className="discount-section">
-                  <p style={{ textDecoration: "line-through", color: "red", marginRight: "10px" }}>
-                    ₹{cartTotal.toFixed(2)}
-                  </p>
-                  <p>₹{discountedTotal.toFixed(2)}</p>
-                </div>
+                <p>
+                  {discount > 0 && (
+                    <span style={{ textDecoration: "line-through", color: "red", marginRight: "10px" }}>
+                      ₹{cartTotal.toFixed(2)}
+                    </span>
+                  )}
+                  ₹{discountedTotal.toFixed(2)}
+                </p>
               </div>
               {discount > 0 && (
                 <div className="discount-info">
-                  <p style={{ color: "green" }}>Discount Applied: {discount * 100}%</p>
+                  <p style={{ color: "green", fontWeight: "bold" }}>
+                    Discount Applied: {discount * 100}%
+                  </p>
                 </div>
               )}
               <hr />
@@ -193,13 +197,13 @@ const CartItems = () => {
               </div>
             )}
             {error && <p style={{ color: "red" }}>{error}</p>}
-            {discount > 0 && <p>Discount Applied: {discount * 100}%</p>}
+            {discount > 0 && <p style={{ color: "green", fontWeight: "bold" }}>Discount Applied: {discount * 100}%</p>}
             {freeShippingMessage && <p>{freeShippingMessage}</p>}
           </div>
         </div>
       )}
     </div>
-  );
+  );  
 }  
 
 export default CartItems;
