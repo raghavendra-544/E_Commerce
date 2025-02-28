@@ -21,8 +21,9 @@ const Navbar = () => {
   return (
     <div className='navbar'>
         <div className="nav-logo">
-            <img src={logo} alt="" />
-            <p>FASHIONMART</p>
+          <img src={logo} alt="FashionMart Logo" />
+          <Link to={"/"} style={{textDecoration: "none", color: 'inherit'}}>
+          <p>FASHIONMART</p></Link>
         </div>
         <img className='nav-dropdown' onClick={dropdown_toggle} src={nav_dropdown} alt="" />
         <ul ref={menuRef} className="nav-menu">

@@ -128,68 +128,76 @@ const CartItems = () => {
 
   return (
     <div className="cartitems">
-      <div className="cartitems-format-main">
-        <p>Products</p>
-        <p>Title</p>
-        <p>Price</p>
-        <p>Size</p>
-        <p>Quantity</p>
-        <p>Total</p>
-        <p>Remove</p>
-      </div>
-      <hr />
-      {renderCartItems()}
-      {cartItems.length === 0 || cartTotal === 0 ? (
-        <p>Your cart is empty.</p>
-      ) : (
-        <div className="cartitems-down">
-          <div className="cartitems-total">
-            <h1>Cart Totals</h1>
-            <div>
-              <div className="cartitems-total-item">
-                <p>Subtotal</p>
-                <p>₹{discountedTotal.toFixed(2)}</p>
-              </div>
-              <hr />
-              <div className="cartitems-total-item">
-                <p>Shipping Fee</p>
-                <p>₹{shippingFee}</p>
-              </div>
-              <hr />
-              <div className="cartitems-total-item">
-                <h3>Total</h3>
-                <h3>₹{finalTotal.toFixed(2)}</h3>
-              </div>
-            </div>
-            <button onClick={handleProceedToCheckout}>PROCEED TO CHECKOUT</button>
-          </div>
-          <div className="cartitems-promocode">
-            <p>If you have a promo code, click to select one</p>
-            <button onClick={() => setShowCoupons(!showCoupons)}>
-              {showCoupons ? "Hide Coupons" : "Apply Coupon"}
-            </button>
-            {showCoupons && (
-              <div className="coupon-list">
-                {availableCoupons.map((coupon) => (
-                  <div
-                    key={coupon.code}
-                    className="coupon-item"
-                    onClick={() => handleCouponSelect(coupon)}
-                  >
-                    <p>{coupon.description}</p>
-                    <p>Use Code: <strong>{coupon.code}</strong></p>
-                  </div>
-                ))}
-              </div>
-            )}
-            {error && <p style={{ color: "red" }}>{error}</p>}
-            {discount > 0 && <p>Discount Applied: {discount * 100}%</p>}
-            {freeShippingMessage && <p>{freeShippingMessage}</p>}
-          </div>
-        </div>
-      )}
+    <div className="cartitems-format-main">
+      <p>Products</p>
+      <p>Title</p>
+      <p>Price</p>
+      <p>Size</p>
+      <p>Quantity</p>
+      <p>Total</p>
+      <p>Remove</p>
     </div>
+    <hr />
+    {renderCartItems()}
+    {cartItems.length === 0 || cartTotal === 0 ? (
+      <p>Your cart is empty.</p>
+    ) : (
+      <div className="cartitems-down">
+        <div className="cartitems-total">
+          <h1>Cart Totals</h1>
+          <div>
+            <div className="cartitems-total-item">
+              <p>Subtotal</p>
+              <p>
+                <span style={{ textDecoration: "line-through", color: "red", marginRight: "10px" }}>
+                  ₹{cartTotal.toFixed(2)}
+                </span>
+                ₹{discountedTotal.toFixed(2)}
+              </p>
+            </div>
+            {discount > 0 && (
+              <p style={{ color: "green" }}>Discount Applied: {discount * 100}%</p>
+            )}
+            <hr />
+            <div className="cartitems-total-item">
+              <p>Shipping Fee</p>
+              <p>₹{shippingFee}</p>
+            </div>
+            <hr />
+            <div className="cartitems-total-item">
+              <h3>Total</h3>
+              <h3>₹{finalTotal.toFixed(2)}</h3>
+            </div>
+          </div>
+          <button onClick={handleProceedToCheckout}>PROCEED TO CHECKOUT</button>
+        </div>
+        <div className="cartitems-promocode">
+          <p>If you have a promo code, click to select one</p>
+          <button onClick={() => setShowCoupons(!showCoupons)}>
+            {showCoupons ? "Hide Coupons" : "Apply Coupon"}
+          </button>
+          {showCoupons && (
+            <div className="coupon-list">
+              {availableCoupons.map((coupon) => (
+                <div
+                  key={coupon.code}
+                  className="coupon-item"
+                  onClick={() => handleCouponSelect(coupon)}
+                >
+                  <p>{coupon.description}</p>
+                  <p>Use Code: <strong>{coupon.code}</strong></p>
+                </div>
+              ))}
+            </div>
+          )}
+          {error && <p style={{ color: "red" }}>{error}</p>}
+          {discount > 0 && <p>Discount Applied: {discount * 100}%</p>}
+          {freeShippingMessage && <p>{freeShippingMessage}</p>}
+        </div>
+      </div>
+    )}
+  </div>
   );
-};
+}
 
 export default CartItems;
