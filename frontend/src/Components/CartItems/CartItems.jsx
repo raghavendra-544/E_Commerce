@@ -15,7 +15,7 @@ const CartItem = ({ product, quantity, size, onRemove, onIncrease, onDecrease })
       <span>{quantity}</span>
       <button onClick={onIncrease}>+</button>
     </div>
-    <p>₹{product.new_price * quantity}</p>
+    <p>₹{(product.new_price * quantity).toFixed(2)}</p>
     <img
       className="cartitems-remove-icon"
       src={remove_icon}
@@ -40,6 +40,7 @@ const CartItems = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [discount, setDiscount] = useState(0);
+  const [shippingDiscount, setShippingDiscount] = useState(0);
   const [error, setError] = useState("");
   const [showCoupons, setShowCoupons] = useState(false);
   const [shippingFee, setShippingFee] = useState(100);
@@ -51,9 +52,7 @@ const CartItems = () => {
     { code: "FREESHIP", discount: 0, minAmount: 999, description: "Free shipping on orders above ₹999" },
   ];
 
-  useEffect(() => {
-    setLoading(false);
-  }, []);
+  useEffect(() => setLoading(false), []);
 
   if (loading) return <p>Loading your cart...</p>;
   if (!Array.isArray(cartItems) || !Array.isArray(all_product)) return <p>Cart or product data is missing!</p>;
@@ -61,46 +60,44 @@ const CartItems = () => {
   const handleIncreaseQuantity = (itemId, sizeOrAge) => {
     const existingItem = cartItems.find(item => item.itemId === itemId && item.sizeOrAge === sizeOrAge);
     if (existingItem) {
-      addToCart(itemId, sizeOrAge); // Only increases quantity instead of adding a new entry
+      addToCart(itemId, sizeOrAge);
     }
   };
 
-  const renderCartItems = () => {
-    return cartItems.map((cartItem, index) => {
-      const product = all_product.find((p) => p.id === parseInt(cartItem.itemId));
-      if (!product) return null;
+  const renderCartItems = () => cartItems.map((cartItem, index) => {
+    const product = all_product.find((p) => p.id === parseInt(cartItem.itemId));
+    if (!product) return null;
 
-      const key = `${cartItem.itemId}-${cartItem.sizeOrAge || "default"}-${index}`; // Unique key
-
-      return (
-        <React.Fragment key={key}>
-          <CartItem
-            product={product}
-            quantity={cartItem.quantity}
-            size={cartItem.sizeOrAge}
-            onRemove={() => deleteFromCart(cartItem.itemId, cartItem.sizeOrAge)}
-            onIncrease={() => handleIncreaseQuantity(cartItem.itemId, cartItem.sizeOrAge)}
-            onDecrease={() => removeFromCart(cartItem.itemId, cartItem.sizeOrAge)}
-          />
-          <hr />
-        </React.Fragment>
-      );
-    });
-  };
+    return (
+      <React.Fragment key={`${cartItem.itemId}-${cartItem.sizeOrAge || "default"}-${index}`}>
+        <CartItem
+          product={product}
+          quantity={cartItem.quantity}
+          size={cartItem.sizeOrAge}
+          onRemove={() => deleteFromCart(cartItem.itemId, cartItem.sizeOrAge)}
+          onIncrease={() => handleIncreaseQuantity(cartItem.itemId, cartItem.sizeOrAge)}
+          onDecrease={() => removeFromCart(cartItem.itemId, cartItem.sizeOrAge)}
+        />
+        <hr />
+      </React.Fragment>
+    );
+  });
 
   const cartTotal = getTotalCartAmount();
   const discountedTotal = cartTotal - cartTotal * discount;
-  const finalTotal = discountedTotal + shippingFee;
+  const discountedShipping = shippingFee - shippingFee * shippingDiscount;
+  const finalTotal = discountedTotal + discountedShipping;
 
   const handleCouponSelect = (coupon) => {
     setError("");
     setFreeShippingMessage("");
-    const defaultShippingFee = 100;
-    let newShippingFee = defaultShippingFee;
+    let newShippingFee = 100;
     let newDiscount = 0;
+    let newShippingDiscount = 0;
 
     if (coupon.code === "FREESHIP" && cartTotal >= coupon.minAmount) {
       newShippingFee = 0;
+      newShippingDiscount = 1;
       setFreeShippingMessage("Free shipping applied on orders above ₹999!");
     } else if (cartTotal >= coupon.minAmount) {
       newDiscount = coupon.discount;
@@ -110,6 +107,7 @@ const CartItems = () => {
     }
 
     setDiscount(newDiscount);
+    setShippingDiscount(newShippingDiscount);
     setShippingFee(newShippingFee);
     updateShippingFee(newShippingFee);
     setShowCoupons(false);
@@ -119,7 +117,7 @@ const CartItems = () => {
     navigate("/order", {
       state: {
         cartTotal: discountedTotal,
-        shippingFee,
+        shippingFee: discountedShipping,
         finalTotal,
         cartItems,
       },
@@ -157,31 +155,50 @@ const CartItems = () => {
                   ₹{discountedTotal.toFixed(2)}
                 </p>
               </div>
+
               {discount > 0 && (
-                <div className="discount-info">
-                  <p style={{ color: "green", fontWeight: "bold" }}>
-                    Discount Applied: {discount * 100}%
-                  </p>
-                </div>
+                <p style={{ color: "green", fontWeight: "bold" }}>
+                  Discount Applied: {discount * 100}%
+                </p>
               )}
+
               <hr />
+
               <div className="cartitems-total-item">
                 <p>Shipping Fee</p>
-                <p>₹{shippingFee}</p>
+                <p>
+                  {shippingDiscount > 0 && (
+                    <span style={{ textDecoration: "line-through", color: "red", marginRight: "10px" }}>
+                      ₹{shippingFee.toFixed(2)}
+                    </span>
+                  )}
+                  ₹{discountedShipping.toFixed(2)}
+                </p>
               </div>
+
+              {shippingDiscount > 0 && (
+                <p style={{ color: "green", fontWeight: "bold" }}>
+                  Free Shipping Applied!
+                </p>
+              )}
+
               <hr />
+
               <div className="cartitems-total-item">
                 <h3>Total</h3>
                 <h3>₹{finalTotal.toFixed(2)}</h3>
               </div>
             </div>
+
             <button onClick={handleProceedToCheckout}>PROCEED TO CHECKOUT</button>
           </div>
+
           <div className="cartitems-promocode">
             <p>If you have a promo code, click to select one</p>
             <button onClick={() => setShowCoupons(!showCoupons)}>
               {showCoupons ? "Hide Coupons" : "Apply Coupon"}
             </button>
+
             {showCoupons && (
               <div className="coupon-list">
                 {availableCoupons.map((coupon) => (
@@ -196,14 +213,14 @@ const CartItems = () => {
                 ))}
               </div>
             )}
+
             {error && <p style={{ color: "red" }}>{error}</p>}
-            {discount > 0 && <p style={{ color: "green", fontWeight: "bold" }}>Discount Applied: {discount * 100}%</p>}
             {freeShippingMessage && <p>{freeShippingMessage}</p>}
           </div>
         </div>
       )}
     </div>
-  );  
-}  
+  );
+};
 
 export default CartItems;
