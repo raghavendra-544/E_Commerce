@@ -16,9 +16,13 @@
     color: #171717;
     font-size: 38px;
     font-weight: 600;
-    background: #FF4141;
-    border: none;
+    cursor: pointer;
 }
+
+.nav-logo p:active {
+    color: #FF4141;
+}
+
 
 .nav-menu {
     display: flex;

@@ -35,7 +35,7 @@ const Footer = () => {
           </a>
         </div>
         <div className="footer-icons-container">
-          <a href="https://wa.me/18001234567?text=Hello,%20I%20am%20interested%20in%20FashionMart's%20latest%20clothing%20collection.%20Please%20send%20me%20updates%20on%20new%20arrivals,%20offers,%20and%20exclusive%20deals!" 
+          <a href="https://wa.me/916360952572?text=Hello,%20I%20am%20interested%20in%20FashionMart's%20latest%20clothing%20collection.%20Please%20send%20me%20updates%20on%20new%20arrivals,%20offers,%20and%20exclusive%20deals!" 
             target="_blank" rel="noopener noreferrer">
           <img src={whatsapp_icon} alt="WhatsApp" />
           </a>

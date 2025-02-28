@@ -7,7 +7,7 @@ const Contact = () => {
         <ul className="list-disc pl-6">
           <li><strong>Customer Support:</strong> Assistance with orders, returns, and product queries.</li>
           <li><strong>Email Support:</strong> Reach us at <a href="mailto:fashionmart958@gmail.com">fashionmart958@gmail.com</a>.</li>
-          <li><strong>Phone Support:</strong> Call us at <a href="tel:+18001234567">+1-800-123-4567</a> for immediate help.</li>
+          <li><strong>Phone Support:</strong> Call us at <a href="tel:+916360952572">+91-63609-52572</a> for immediate help.</li>
           <li><strong>Store Locations:</strong> Find our nearest retail store or franchise.</li>
           <li><strong>Business Inquiries:</strong> Collaboration, wholesale, and partnership opportunities.</li>
           <li><strong>FAQs & Help Center:</strong> Common questions and self-help guides.</li>
