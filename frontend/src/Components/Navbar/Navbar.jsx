@@ -22,9 +22,7 @@ const Navbar = () => {
     <div className='navbar'>
         <div className="nav-logo">
             <img src={logo} alt="" />
-            <Link to="/">
-            <p>FASHIONMART</p>
-            </Link>
+            <a href="/">FASHIONMART</a>
         </div>
         <img className='nav-dropdown' onClick={dropdown_toggle} src={nav_dropdown} alt="" />
         <ul ref={menuRef} className="nav-menu">
