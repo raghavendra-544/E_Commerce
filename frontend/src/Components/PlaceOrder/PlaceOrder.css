@@ -59,6 +59,28 @@
   font-family: 'Poppins', sans-serif;
 }
 
+/* Custom styling for PhoneInput */
+.phone-input-container {
+  width: 100%; /* Ensures full width */
+}
+
+.phone-input-container .react-tel-input {
+  width: 100%;
+}
+
+.phone-input-container .form-control {
+  width: 100% !important; /* Forces input width */
+  height: 45px; /* Adjusts height for better UI */
+  font-size: 16px; /* Increases font size for readability */
+  padding-left: 50px; /* Ensures proper flag alignment */
+  border-radius: 4px; /* Matches other input fields */
+}
+
+/* Optional: Adjust flag dropdown */
+.phone-input-container .flag-dropdown {
+  border-radius: 4px 0 0 4px;
+}
+
 /* For screens up to 1024px */
 @media (max-width: 1024px) {
   .place-order {

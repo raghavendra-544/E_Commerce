@@ -163,8 +163,8 @@ const PlaceOrder = () => {
           <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
           <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
         </div>
-          <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required />
-          {phoneError && <p style={{ color: "red", fontSize: "14px" }}>{phoneError}</p>}
+        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required containerClass="phone-input-container"/>
+        {phoneError && <p style={{ color: "red", fontSize: "14px" }}>{phoneError}</p>}
       </div>
       <div className="place-order-right">
         <div className="cartitems-total">
