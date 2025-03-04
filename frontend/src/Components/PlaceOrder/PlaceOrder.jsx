@@ -50,7 +50,7 @@ const PlaceOrder = () => {
     
     if (numericPhone.length < 12) {
       setPhoneError("Phone number must be at least 10 digits");
-    } else if (!/^[6-9]/.test(numericPhone)) {
+    } else if (!/^[6-9][6-9]/.test(numericPhone)) {
       setPhoneError("Wrong Number");
     } else {
       setPhoneError("");
@@ -65,7 +65,7 @@ const PlaceOrder = () => {
       return;
     }
 
-    if (!/^[6-9]/.test(formData.phone)) {
+    if (!/^[6-9][6-9]/.test(formData.phone)) {
       alert("Phone number must start with 9, 8, 7, or 6.");
       return;
     }
