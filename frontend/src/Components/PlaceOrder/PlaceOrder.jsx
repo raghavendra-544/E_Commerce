@@ -3,7 +3,6 @@ import { ShopContext } from "../../Context/ShopContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
 import { v4 as uuidv4 } from "uuid";
-
 import "./PlaceOrder.css";
 import BACKEND_URL from '../config';
 
@@ -34,16 +33,13 @@ const PlaceOrder = () => {
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
   const handlePhoneChange = (value) => setFormData({ ...formData, phone: value });
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-
     if (!Object.values(formData).every((field) => field.trim())) {
       alert("Please fill in all required fields.");
       return;
     }
-
     setPaymentLoading(true);
     const orderId = uuidv4();
 
