@@ -19,22 +19,24 @@
   margin-bottom: 50px;
 }
 
-/* Standard input styles */
-.place-order-left input,
-.place-order-left .multi-fields input,
-.phone-input-container .form-control {
+.place-order-left input {
+  margin-bottom: 15px;
   width: 100%;
   padding: 10px;
   border: 1px solid #c5c5c5;
   border-radius: 4px;
   outline-color: tomato;
-  font-size: 16px;
-  height: 45px;
 }
 
 .place-order-left .multi-fields {
   display: flex;
   gap: 10px;
+  width: 100%;
+}
+
+.place-order-left .multi-fields input {
+  flex: 1 1 48%;
+  min-width: 180px;
   width: 100%;
 }
 
@@ -55,7 +57,14 @@
 }
 
 .phone-input-container .form-control {
+  width: 100% !important;
+  min-width: 250px;
+  height: 45px;
+  font-size: 16px;
   padding-left: 50px;
+  border-radius: 4px;
+  border: 1px solid #c5c5c5;
+  outline-color: tomato;
 }
 
 .phone-input-container .flag-dropdown {
@@ -76,11 +85,12 @@
   }
 
   .place-order-left input,
-  .place-order-left .multi-fields input,
-  .phone-input-container .form-control {
+  .place-order-left .multi-fields input {
     padding: 8px;
-    font-size: 15px;
-    height: 42px;
+  }
+
+  .place-order-left .multi-fields {
+    gap: 8px;
   }
 }
 
@@ -94,6 +104,12 @@
     font-size: 22px;
   }
 
+  .place-order-left input,
+  .place-order-left .multi-fields input {
+    width: 100%;
+    padding: 6px;
+  }
+
   .place-order-left .multi-fields {
     flex-direction: column;
     gap: 10px;
@@ -103,12 +119,9 @@
     margin-bottom: 100px;
   }
 
-  .place-order-left input,
-  .place-order-left .multi-fields input,
   .phone-input-container .form-control {
-    font-size: 14px;
+    font-size: 15px;
     height: 40px;
-    padding: 7px;
   }
 }
 
@@ -130,15 +143,19 @@
     margin-bottom: 30px;
   }
 
+  .place-order-left input,
+  .place-order-left .multi-fields input {
+    font-size: 14px;
+    padding: 5px;
+  }
+
   .place-order-right {
     margin-bottom: 50px;
   }
 
-  .place-order-left input,
-  .place-order-left .multi-fields input,
   .phone-input-container .form-control {
-    font-size: 13px;
+    font-size: 14px;
     height: 38px;
-    padding: 6px;
+    padding-left: 45px;
   }
 }
