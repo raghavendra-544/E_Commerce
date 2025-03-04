@@ -110,7 +110,7 @@
 /* For screens up to 800px */
 @media (max-width: 800px) {
   .phone-input-container .form-control {
-    width: calc(100% + 20px) !important;
+    width: calc(100% + 18px) !important;
   }
   .place-order {
     gap: 20px;
@@ -139,7 +139,7 @@
 /* For screens up to 500px */
 @media (max-width: 500px) {
   .phone-input-container .form-control {
-    width: calc(100% + 20px) !important;
+    width: calc(100% + 18px) !important;
   }
   .place-order {
     flex-direction: column;
