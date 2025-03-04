@@ -13,7 +13,7 @@
 }
 
 .place-order-left .title {
-  font-size: 30px;
+  font-size: 30px;  
   font-weight: 600;
   margin-bottom: 50px;
 }
@@ -48,6 +48,8 @@
 /* Phone input customization */
 .react-tel-input .form-control {
   font-family: 'Poppins', sans-serif;
+  font-size: 14px; /* Reduced font size */
+  height: 40px; /* Reduced height */
 }
 
 .react-tel-input .flag-dropdown {
@@ -73,8 +75,8 @@
 .phone-input-container .form-control {
   width: 100% !important; /* Expands input width */
   min-width: 250px; /* Ensures a reasonable minimum width */
-  height: 45px; /* Adjusts height for better UI */
-  font-size: 16px; /* Optimized font size */
+  height: 40px; /* Reduced height */
+  font-size: 14px; /* Reduced font size */
   padding-left: 50px; /* Keeps flag and input text aligned */
   border-radius: 4px; /* Matches other input fields */
 }
@@ -107,6 +109,9 @@
 
 /* For screens up to 800px */
 @media (max-width: 800px) {
+  .phone-input-container .form-control {
+    width: calc(100% + 20px) !important;
+  }
   .place-order {
     gap: 20px;
   }
@@ -133,6 +138,9 @@
 
 /* For screens up to 500px */
 @media (max-width: 500px) {
+  .phone-input-container .form-control {
+    width: calc(100% + 20px) !important;
+  }
   .place-order {
     flex-direction: column;
     align-items: center;
