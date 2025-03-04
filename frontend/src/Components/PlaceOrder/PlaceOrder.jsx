@@ -45,18 +45,18 @@ const PlaceOrder = () => {
   };
 
   const handlePhoneChange = (value, country, event, formattedValue) => {
-    const numericPhone = formattedValue.replace(/\D/g, "");
+    const numericPhone = formattedValue.replace(/\D/g, ""); // Remove non-numeric characters
     setFormData({ ...formData, phone: numericPhone });
-    
+
     if (numericPhone.length < 12) {
-      setPhoneError("Phone number must be at least 10 digits");
-    } else if (!/^(?:\d)?[6-9]/.test(numericPhone)) {
-      setPhoneError("Wrong Number");
+        setPhoneError("Phone number must be exactly 12 digits.");
+    } else if (!/^(?:\d)?[6-9]\d{10}$/.test(numericPhone)) {
+        setPhoneError("Wrong Number");
+    } else {
+        setPhoneError("");
     }
-     else {
-      setPhoneError("");
-    }
-  };
+};
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -66,7 +66,7 @@ const PlaceOrder = () => {
       return;
     }
 
-    if (!/^(?:\d)?[6-9]/.test(formData.phone)) {
+    if (!/^(?:\d)?[6-9]\d{10}$/.test(formData.phone)) {
       alert("Phone number must start with 6, 7, 8, or 9.");
       return;
     }
