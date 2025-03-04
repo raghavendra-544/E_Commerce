@@ -1,10 +1,11 @@
-import React, { useContext, useState, useEffect } from "react";
+import { useState, useContext, useEffect } from "react";
 import { ShopContext } from "../../Context/ShopContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css"; // Import styles
 import { v4 as uuidv4 } from "uuid";
 import "./PlaceOrder.css";
-import BACKEND_URL from '../config';
+import BACKEND_URL from "../config";
 
 const PlaceOrder = () => {
   const { cartItems, clearCart } = useContext(ShopContext);
@@ -14,6 +15,7 @@ const PlaceOrder = () => {
 
   const { cartTotal = 0, shippingFee = 100, finalTotal = 0 } = location.state || {};
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [phoneError, setPhoneError] = useState(""); // State for phone number validation
 
   useEffect(() => {
     if (!isAuthenticated) navigate("/login");
@@ -32,14 +34,35 @@ const PlaceOrder = () => {
   });
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
-  const handlePhoneChange = (value) => setFormData({ ...formData, phone: value });
+
+  const handlePhoneChange = (value) => {
+    setFormData({ ...formData, phone: value });
+
+    // Extract numeric part excluding country code
+    const numberWithoutCountryCode = value.replace(/^\+91/, "").trim();
+
+    // Validate phone number length
+    if (numberWithoutCountryCode.length < 10) {
+      setPhoneError("Phone number must be at least 10 digits");
+    } else {
+      setPhoneError(""); // Clear error when valid
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Prevent submission if phone number is invalid
+    if (phoneError || formData.phone.replace(/^\+91/, "").length < 10) {
+      alert("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
     if (!Object.values(formData).every((field) => field.trim())) {
       alert("Please fill in all required fields.");
       return;
     }
+
     setPaymentLoading(true);
     const orderId = uuidv4();
 
@@ -131,6 +154,7 @@ const PlaceOrder = () => {
           <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
         </div>
         <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required />
+        {phoneError && <p style={{ color: "red", fontSize: "14px" }}>{phoneError}</p>}
       </div>
       <div className="place-order-right">
         <div className="cartitems-total">
@@ -143,7 +167,7 @@ const PlaceOrder = () => {
             <hr />
             <div className="cartitems-total-item"><h3>Total</h3><h3>₹{finalTotal.toFixed(2)}</h3></div>
           </div>
-          <button type="submit" disabled={cartTotal === 0 || paymentLoading}>{paymentLoading ? 'Processing Payment...' : 'PROCEED TO PAYMENT'}</button>
+          <button type="submit" disabled={cartTotal === 0 || paymentLoading || phoneError}>{paymentLoading ? 'Processing Payment...' : 'PROCEED TO PAYMENT'}</button>
         </div>
       </div>
     </form>
