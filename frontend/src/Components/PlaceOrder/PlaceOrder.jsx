@@ -54,6 +54,8 @@ const PlaceOrder = () => {
     
     if (numericPhone.length < 12) {
       setPhoneError("Phone number must be at least 10 digits");
+    } else if (!/^[9876]/.test(numericPhone)) {
+      setPhoneError("Wrong Number");
     } else {
       setPhoneError("");
     }
@@ -61,14 +63,22 @@ const PlaceOrder = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (phoneError || formData.phone.length < 12) {
       alert("Please enter a valid 10-digit phone number.");
       return;
     }
+
+    if (!/^[6-9]/.test(formData.phone)) {
+      alert("Phone number must start with 9, 8, 7, or 6.");
+      return;
+    }
+
     if (emailError || !/^[a-z0-9]+@gmail\.com$/.test(formData.email)) {
       alert("Please enter a valid Gmail address.");
       return;
     }
+
     if (!Object.values(formData).every((field) => field.trim())) {
       alert("Please fill in all required fields.");
       return;
