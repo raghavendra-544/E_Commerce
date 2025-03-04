@@ -45,32 +45,30 @@ const PlaceOrder = () => {
   };
 
   const handlePhoneChange = (value, country, event, formattedValue) => {
-    const numericPhone = formattedValue.replace(/\D/g, ""); // Remove non-numeric characters
+    const numericPhone = formattedValue.replace(/\D/g, "");
     setFormData({ ...formData, phone: numericPhone });
 
-    if (numericPhone.length < 12) {
-        setPhoneError("Phone number must be exactly 12 digits.");
-    } else if (!/^(?:\d)?[6-9]\d{10}$/.test(numericPhone)) {
+    if (numericPhone.length !== 12) {
+        setPhoneError("Phone number must be exactly 10 digits.");
+    } else if (!/^\d{0,2}[6-9]\d{9}$/.test(numericPhone)) {
         setPhoneError("Wrong Number");
     } else {
         setPhoneError("");
     }
 };
 
-
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (phoneError || formData.phone.length < 12) {
-      alert("Please enter a valid 10-digit phone number.");
-      return;
+    if (phoneError || formData.phone.length !== 12) {
+        alert("Please enter a valid 10-digit phone number.");
+        return;
     }
 
-    if (!/^(?:\d)?[6-9]\d{10}$/.test(formData.phone)) {
-      alert("Phone number must start with 6, 7, 8, or 9.");
-      return;
+    if (!/^\d{0,2}[6-9]\d{9}$/.test(formData.phone)) {
+        alert("Phone number first digit must be 6, 7, 8, or 9.");
+        return;
     }
-    
 
     if (emailError || !/^[a-z0-9]+@gmail\.com$/.test(formData.email)) {
       alert("Please enter a valid Gmail address.");
