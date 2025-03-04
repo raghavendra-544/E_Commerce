@@ -40,21 +40,17 @@ const PlaceOrder = () => {
     
     if (name === "email") {
       const emailPattern = /^[a-z0-9]+@gmail\.com$/;
-      if (!emailPattern.test(value)) {
-        setEmailError("Email must be in the format: example@gmail.com");
-      } else {
-        setEmailError("");
-      }
+      setEmailError(emailPattern.test(value) ? "" : "Email must be in the format: example@gmail.com");
     }
   };
 
   const handlePhoneChange = (value, country, event, formattedValue) => {
-    const numericPhone = formattedValue.replace(/\D/g, ""); // Remove all non-numeric characters
+    const numericPhone = formattedValue.replace(/\D/g, "");
     setFormData({ ...formData, phone: numericPhone });
     
     if (numericPhone.length < 12) {
       setPhoneError("Phone number must be at least 10 digits");
-    } else if (!/^[9876]/.test(numericPhone)) {
+    } else if (!/^[6-9]/.test(numericPhone)) {
       setPhoneError("Wrong Number");
     } else {
       setPhoneError("");
