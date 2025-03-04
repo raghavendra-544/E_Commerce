@@ -44,7 +44,7 @@ const PlaceOrder = () => {
   
     // Remove +91 if present and validate phone number
     let phoneNumber = formData.phone.replace(/^\+91/, ""); // Remove country code if user entered +91
-    if (!/^[9876]\d{10}$/.test(phoneNumber)) {
+    if (!/^[9876]\d{14}$/.test(phoneNumber)) {
       alert("Wrong Number");
       return;
     }
