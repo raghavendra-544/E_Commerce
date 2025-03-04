@@ -5,7 +5,6 @@
   justify-content: space-between;
   gap: 50px;
   margin-top: 50px;
-  flex-wrap: wrap;
 }
 
 .place-order-left {
@@ -21,7 +20,7 @@
 
 .place-order-left input {
   margin-bottom: 15px;
-  width: 100%;
+  width: calc(100% - 20px);
   padding: 10px;
   border: 1px solid #c5c5c5;
   border-radius: 4px;
@@ -37,7 +36,7 @@
 .place-order-left .multi-fields input {
   flex: 1 1 48%;
   min-width: 180px;
-  width: 100%;
+  width: calc(100% - 20px);
 }
 
 .place-order-right {
@@ -46,33 +45,44 @@
   margin-bottom: 150px;
 }
 
-/* PhoneInput customization */
-.phone-input-container {
-  width: 100%;
-  max-width: 500px;
+/* Phone input customization */
+.react-tel-input .form-control {
+  font-family: 'Poppins', sans-serif;
 }
 
+.react-tel-input .flag-dropdown {
+  border-radius: 4px 0 0 4px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.react-tel-input {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* PhoneInput will automatically adjust width based on parent container */
+.phone-input-container {
+  width: 100%; /* Ensures full width */
+  max-width: 500px; /* Limits max width for larger screens */
+}
+
+/* Ensures the input field remains responsive */
 .phone-input-container .react-tel-input {
   width: 100%;
 }
 
 .phone-input-container .form-control {
-  width: 100% !important;
-  min-width: 250px;
-  height: 45px;
-  font-size: 16px;
-  padding-left: 50px;
-  border-radius: 4px;
-  border: 1px solid #c5c5c5;
-  outline-color: tomato;
+  width: 100% !important; /* Expands input width */
+  min-width: 250px; /* Ensures a reasonable minimum width */
+  height: 45px; /* Adjusts height for better UI */
+  font-size: 16px; /* Optimized font size */
+  padding-left: 50px; /* Keeps flag and input text aligned */
+  border-radius: 4px; /* Matches other input fields */
 }
 
+/* Adjusts flag dropdown alignment */
 .phone-input-container .flag-dropdown {
   border-radius: 4px 0 0 4px;
-  border-right: 1px solid #c5c5c5;
 }
-
-/* Responsive Styles */
 
 /* For screens up to 1024px */
 @media (max-width: 1024px) {
@@ -86,6 +96,7 @@
 
   .place-order-left input,
   .place-order-left .multi-fields input {
+    width: calc(100% - 15px);
     padding: 8px;
   }
 
@@ -118,11 +129,6 @@
   .place-order-right {
     margin-bottom: 100px;
   }
-
-  .phone-input-container .form-control {
-    font-size: 15px;
-    height: 40px;
-  }
 }
 
 /* For screens up to 500px */
@@ -151,11 +157,5 @@
 
   .place-order-right {
     margin-bottom: 50px;
-  }
-
-  .phone-input-container .form-control {
-    font-size: 14px;
-    height: 38px;
-    padding-left: 45px;
   }
 }
