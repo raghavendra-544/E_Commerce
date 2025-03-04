@@ -41,38 +41,39 @@ const PlaceOrder = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Phone number validation: Must start with 9, 8, 7, or 6 and be exactly 10 digits
-    if (!/^[9876]\d{9}$/.test(formData.phone)) {
+  
+    // Remove +91 if present and validate phone number
+    let phoneNumber = formData.phone.replace(/^\+91/, ""); // Remove country code if user entered +91
+    if (!/^[9876]\d{10}$/.test(phoneNumber)) {
       alert("Wrong Number");
       return;
     }
-
+  
     // Email validation: Must end with @gmail.com
     if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(formData.email)) {
       alert("email ends with @gmail.com");
       return;
     }
-
+  
     // Check if all fields are filled
     if (!Object.values(formData).every((field) => field.trim())) {
       alert("Please fill in all required fields.");
       return;
     }
-
+  
     setPaymentLoading(true);
     const orderId = uuidv4();
-
+  
     try {
       const response = await fetch(`${BACKEND_URL}/razorpay/order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: finalTotal, currency: "INR", items: cartItems }),
       });
-
+  
       if (!response.ok) throw new Error("Error initiating payment");
       const data = await response.json();
-
+  
       const options = {
         key: "rzp_test_4HWc8dIvl5vg8Y",
         amount: data.amount,
@@ -90,7 +91,7 @@ const PlaceOrder = () => {
     } finally {
       setPaymentLoading(false);
     }
-  };
+  };  
 
   const handlePaymentSuccess = async (razorpayData, orderId) => {
     const filteredItems = Object.entries(cartItems)
