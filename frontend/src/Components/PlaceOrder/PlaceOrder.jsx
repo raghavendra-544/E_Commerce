@@ -50,7 +50,7 @@ const PlaceOrder = () => {
     }
   
     // Email validation: Must end with @gmail.com
-    if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(formData.email)) {
+    if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(formData.email)) {
       alert("email ends with @gmail.com");
       return;
     }
@@ -151,7 +151,7 @@ const PlaceOrder = () => {
           <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
           <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
         </div>
-        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required inputProps={{ maxLength: 10 }} />
+        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required inputProps={{ maxLength: 15 }} />
       </div>
       <div className="place-order-right">
         <div className="cartitems-total">
