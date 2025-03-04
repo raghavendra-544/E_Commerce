@@ -46,10 +46,10 @@
   margin-bottom: 150px;
 }
 
-/* PhoneInput customization */
+/* Compact PhoneInput customization */
 .phone-input-container {
   width: 100%;
-  max-width: 500px;
+  max-width: 400px;
 }
 
 .phone-input-container .react-tel-input {
@@ -58,21 +58,19 @@
 
 .phone-input-container .form-control {
   width: 100% !important;
-  min-width: 250px;
-  height: 45px;
-  font-size: 16px;
-  padding-left: 50px;
-  border-radius: 4px;
+  min-width: 180px;
+  height: 36px;
+  font-size: 13px;
+  padding-left: 42px;
+  border-radius: 3px;
   border: 1px solid #c5c5c5;
   outline-color: tomato;
 }
 
 .phone-input-container .flag-dropdown {
-  border-radius: 4px 0 0 4px;
+  border-radius: 3px 0 0 3px;
   border-right: 1px solid #c5c5c5;
 }
-
-/* Responsive Styles */
 
 /* For screens up to 1024px */
 @media (max-width: 1024px) {
@@ -119,9 +117,15 @@
     margin-bottom: 100px;
   }
 
+  .phone-input-container {
+    max-width: 420px;
+  }
+
   .phone-input-container .form-control {
-    font-size: 15px;
-    height: 40px;
+    font-size: 12px;
+    height: 34px;
+    padding-left: 40px;
+    min-width: 200px; /* Increased by 20px */
   }
 }
 
@@ -153,9 +157,14 @@
     margin-bottom: 50px;
   }
 
+  .phone-input-container {
+    max-width: 420px;
+  }
+
   .phone-input-container .form-control {
-    font-size: 14px;
-    height: 38px;
-    padding-left: 45px;
+    font-size: 11px;
+    height: 30px;
+    padding-left: 38px;
+    min-width: 220px; /* Increased by 20px */
   }
 }
