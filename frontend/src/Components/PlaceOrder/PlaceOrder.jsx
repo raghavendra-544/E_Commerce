@@ -33,54 +33,30 @@ const PlaceOrder = () => {
   });
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
-  const handlePhoneChange = (value) => {
-    // Ensure input starts with "+91 " and allows only digits
-    if (!value.startsWith("+91 ")) value = "+91 " + value.replace(/\D/g, "");
-  
-    // Extract only the 11-digit number after "+91 "
-    let cleanedNumber = value.slice(4).replace(/\D/g, "");
-  
-    // Limit input to exactly 11 digits after "+91 "
-    if (cleanedNumber.length > 11) cleanedNumber = cleanedNumber.slice(0, 11);
-  
-    setFormData({ ...formData, phone: `+91 ${cleanedNumber}` });
-  };
-  
+  const handlePhoneChange = (value) => setFormData({ ...formData, phone: value });
   
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
-    // Validate phone number: Must be in the format "+91 XXXXXXXXXXX" (with exactly 11 digits after "+91 ")
-    if (!/^\+91\s?[9876]\d{10}$/.test(formData.phone)) {
-      alert("Wrong Number");
-      return;
-    }
-  
-    // Email validation: Must start with a letter or digit and end with @gmail.com
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9._%+-]*@gmail\.com$/.test(formData.email)) {
-      alert("Invalid email format");
-      return;
-    }
-  
-    // Check if all fields are filled
+
+
     if (!Object.values(formData).every((field) => field.trim())) {
       alert("Please fill in all required fields.");
       return;
     }
-  
+
     setPaymentLoading(true);
     const orderId = uuidv4();
-  
+
     try {
       const response = await fetch(`${BACKEND_URL}/razorpay/order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: finalTotal, currency: "INR", items: cartItems }),
       });
-  
+
       if (!response.ok) throw new Error("Error initiating payment");
       const data = await response.json();
-  
+
       const options = {
         key: "rzp_test_4HWc8dIvl5vg8Y",
         amount: data.amount,
@@ -99,7 +75,6 @@ const PlaceOrder = () => {
       setPaymentLoading(false);
     }
   };
-  
 
   const handlePaymentSuccess = async (razorpayData, orderId) => {
     const filteredItems = Object.entries(cartItems)
