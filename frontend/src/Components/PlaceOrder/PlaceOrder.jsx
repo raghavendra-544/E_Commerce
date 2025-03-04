@@ -3,7 +3,6 @@ import { ShopContext } from "../../Context/ShopContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
 import { v4 as uuidv4 } from "uuid";
-import "react-phone-input-2/lib/style.css";
 import "./PlaceOrder.css";
 import BACKEND_URL from '../config';
 
@@ -29,47 +28,36 @@ const PlaceOrder = () => {
     state: "",
     postalCode: "",
     country: "",
-    phone: "9876",
+    phone: "",
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    // Email validation: Must end with "@gmail.com"
-    if (name === "email" && value && !value.endsWith("@gmail.com")) {
-      alert("Email must end with @gmail.com");
+  
+    if (name === "email" && !value.endsWith("@gmail.com")) {
+      alert("Only Gmail addresses are allowed.");
       return;
     }
-
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  
+    setFormData({ ...formData, [name]: value });
   };
-
+  
   const handlePhoneChange = (value) => {
-    // Remove non-numeric characters
-    value = value.replace(/\D/g, "");
-
-    // Ensure it starts with "9876"
-    if (!value.startsWith("9876")) {
-      value = "9876";
+    if (!/^9876\d{6}$/.test(value)) {
+      alert("Phone number must start with 9876 and be exactly 10 digits.");
+      return;
     }
-
-    // Limit to 10 digits
-    if (value.length > 10) {
-      value = value.slice(0, 10);
-    }
-
-    setFormData((prev) => ({ ...prev, phone: value }));
+    
+    setFormData({ ...formData, phone: value });
   };
+  
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Check if all fields are filled
     if (!Object.values(formData).every((field) => field.trim())) {
       alert("Please fill in all required fields.");
       return;
     }
-
     setPaymentLoading(true);
     const orderId = uuidv4();
 
@@ -106,7 +94,7 @@ const PlaceOrder = () => {
     const filteredItems = Object.entries(cartItems)
       .filter(([_, item]) => item && item.quantity)
       .map(([key, item]) => ({
-        itemId: item.itemId,
+        itemId: item.itemId, // Ensure itemId from cart is used directly
         quantity: item.quantity,
         sizeOrAge: item.sizeOrAge || "N/A",
       }));
@@ -150,7 +138,7 @@ const PlaceOrder = () => {
           <input type="text" name="firstName" placeholder="First name" value={formData.firstName} onChange={handleChange} required />
           <input type="text" name="lastName" placeholder="Last name" value={formData.lastName} onChange={handleChange} required />
         </div>
-        <input type="email" name="email" placeholder="Email address" value={formData.email} onChange={handleChange} required />
+        <input type="email" name="email" placeholder="Email address" value={formData.email} onChange={handleChange} required pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$" title="Only Gmail addresses are allowed."/>
         <input type="text" name="address" placeholder="Street Address" value={formData.address} onChange={handleChange} required />
         <div className="multi-fields">
           <input type="text" name="city" placeholder="City" value={formData.city} onChange={handleChange} required />
@@ -160,12 +148,7 @@ const PlaceOrder = () => {
           <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
           <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
         </div>
-        <PhoneInput
-          country={"in"}
-          value={formData.phone}
-          onChange={handlePhoneChange}
-          inputProps={{ required: true, name: "phone", placeholder: "Phone" }}
-        />
+        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required inputProps={{ maxLength: 10 }}/>
       </div>
       <div className="place-order-right">
         <div className="cartitems-total">
