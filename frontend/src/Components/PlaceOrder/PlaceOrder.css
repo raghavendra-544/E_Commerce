@@ -75,8 +75,8 @@
 .phone-input-container .form-control {
   width: 100% !important; /* Expands input width */
   min-width: 250px; /* Ensures a reasonable minimum width */
-  height: 40px; /* Reduced height */
-  font-size: 14px; /* Reduced font size */
+  height: 38px; /* Reduced height */
+  font-size: 12px; /* Reduced font size */
   padding-left: 50px; /* Keeps flag and input text aligned */
   border-radius: 4px; /* Matches other input fields */
 }
@@ -110,7 +110,7 @@
 /* For screens up to 800px */
 @media (max-width: 800px) {
   .phone-input-container .form-control {
-    width: calc(100% + 16px) !important;
+    width: calc(100% + 15px) !important;
   }
   .place-order {
     gap: 20px;
@@ -139,7 +139,7 @@
 /* For screens up to 500px */
 @media (max-width: 500px) {
   .phone-input-container .form-control {
-    width: calc(100% + 16px) !important;
+    width: calc(100% + 12px) !important;
   }
   .place-order {
     flex-direction: column;
