@@ -3,6 +3,7 @@ import { ShopContext } from "../../Context/ShopContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
 import { v4 as uuidv4 } from "uuid";
+
 import "./PlaceOrder.css";
 import BACKEND_URL from '../config';
 
@@ -31,27 +32,33 @@ const PlaceOrder = () => {
     phone: "",
   });
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
   const handlePhoneChange = (value) => {
-    setFormData({ ...formData, phone: value });
+    // Ensure input starts with "+91 " and allows only digits
+    if (!value.startsWith("+91 ")) value = "+91 " + value.replace(/\D/g, "");
+  
+    // Extract only the 11-digit number after "+91 "
+    let cleanedNumber = value.slice(4).replace(/\D/g, "");
+  
+    // Limit input to exactly 11 digits after "+91 "
+    if (cleanedNumber.length > 11) cleanedNumber = cleanedNumber.slice(0, 11);
+  
+    setFormData({ ...formData, phone: `+91 ${cleanedNumber}` });
   };
-
+  
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
   
-    // Remove +91 if present and validate phone number
-    let phoneNumber = formData.phone.replace(/^\+91/, ""); // Remove country code if user entered +91
-    if (!/^[9876]\d{14}$/.test(phoneNumber)) {
+    // Validate phone number: Must be in the format "+91 XXXXXXXXXXX" (with exactly 11 digits after "+91 ")
+    if (!/^\+91\s?[9876]\d{10}$/.test(formData.phone)) {
       alert("Wrong Number");
       return;
     }
   
-    // Email validation: Must end with @gmail.com
-    if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(formData.email)) {
-      alert("email ends with @gmail.com");
+    // Email validation: Must start with a letter or digit and end with @gmail.com
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._%+-]*@gmail\.com$/.test(formData.email)) {
+      alert("Invalid email format");
       return;
     }
   
@@ -91,13 +98,14 @@ const PlaceOrder = () => {
     } finally {
       setPaymentLoading(false);
     }
-  };  
+  };
+  
 
   const handlePaymentSuccess = async (razorpayData, orderId) => {
     const filteredItems = Object.entries(cartItems)
       .filter(([_, item]) => item && item.quantity)
       .map(([key, item]) => ({
-        itemId: item.itemId,
+        itemId: item.itemId, // Ensure itemId from cart is used directly
         quantity: item.quantity,
         sizeOrAge: item.sizeOrAge || "N/A",
       }));
@@ -151,7 +159,7 @@ const PlaceOrder = () => {
           <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
           <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
         </div>
-        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required inputProps={{ maxLength: 15 }} />
+        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required />
       </div>
       <div className="place-order-right">
         <div className="cartitems-total">
