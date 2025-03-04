@@ -16,6 +16,7 @@ const PlaceOrder = () => {
   const { cartTotal = 0, shippingFee = 100, finalTotal = cartTotal + shippingFee } = location.state || {};
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [phoneError, setPhoneError] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   useEffect(() => {
     if (!isAuthenticated) navigate("/login");
@@ -33,13 +34,25 @@ const PlaceOrder = () => {
     phone: "",
   });
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    
+    if (name === "email") {
+      const emailPattern = /^[a-z0-9]+@gmail\.com$/;
+      if (!emailPattern.test(value)) {
+        setEmailError("Email must be in the format: example@gmail.com");
+      } else {
+        setEmailError("");
+      }
+    }
+  };
 
   const handlePhoneChange = (value, country, event, formattedValue) => {
     const numericPhone = formattedValue.replace(/\D/g, ""); // Remove all non-numeric characters
     setFormData({ ...formData, phone: numericPhone });
     
-    if (numericPhone.length < 10) {
+    if (numericPhone.length < 12) {
       setPhoneError("Phone number must be at least 10 digits");
     } else {
       setPhoneError("");
@@ -48,8 +61,12 @@ const PlaceOrder = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (phoneError || formData.phone.length < 10) {
+    if (phoneError || formData.phone.length < 12) {
       alert("Please enter a valid 10-digit phone number.");
+      return;
+    }
+    if (emailError || !/^[a-z0-9]+@gmail\.com$/.test(formData.email)) {
+      alert("Please enter a valid Gmail address.");
       return;
     }
     if (!Object.values(formData).every((field) => field.trim())) {
@@ -131,15 +148,21 @@ const PlaceOrder = () => {
     <form className="place-order" onSubmit={handleSubmit}>
       <div className="place-order-left">
         <p className="title">Delivery Information</p>
-        <input type="text" name="firstName" placeholder="First name" value={formData.firstName} onChange={handleChange} required />
-        <input type="text" name="lastName" placeholder="Last name" value={formData.lastName} onChange={handleChange} required />
+        <div className="multi-fields">
+          <input type="text" name="firstName" placeholder="First name" value={formData.firstName} onChange={handleChange} required />
+          <input type="text" name="lastName" placeholder="Last name" value={formData.lastName} onChange={handleChange} required />
+        </div>
         <input type="email" name="email" placeholder="Email address" value={formData.email} onChange={handleChange} required />
         <input type="text" name="address" placeholder="Street Address" value={formData.address} onChange={handleChange} required />
-        <input type="text" name="city" placeholder="City" value={formData.city} onChange={handleChange} required />
-        <input type="text" name="state" placeholder="State" value={formData.state} onChange={handleChange} required />
-        <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
-        <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
-        <PhoneInput country={'in'} value={formData.phone} onChange={handlePhoneChange} required />
+        <div className="multi-fields">
+          <input type="text" name="city" placeholder="City" value={formData.city} onChange={handleChange} required />
+          <input type="text" name="state" placeholder="State" value={formData.state} onChange={handleChange} required />
+        </div>
+        <div className="multi-fields">
+          <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
+          <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
+        </div>
+        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required />
         {phoneError && <p style={{ color: "red", fontSize: "14px" }}>{phoneError}</p>}
       </div>
       <div className="place-order-right">
