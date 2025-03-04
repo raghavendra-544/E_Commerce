@@ -2,7 +2,7 @@ import { useState, useContext, useEffect } from "react";
 import { ShopContext } from "../../Context/ShopContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
-import "react-phone-input-2/lib/style.css"; // Import styles
+import "react-phone-input-2/lib/style.css";
 import { v4 as uuidv4 } from "uuid";
 import "./PlaceOrder.css";
 import BACKEND_URL from "../config";
@@ -13,9 +13,9 @@ const PlaceOrder = () => {
   const navigate = useNavigate();
   const isAuthenticated = Boolean(localStorage.getItem("auth-token"));
 
-  const { cartTotal = 0, shippingFee = 100, finalTotal = 0 } = location.state || {};
+  const { cartTotal = 0, shippingFee = 100, finalTotal = cartTotal + shippingFee } = location.state || {};
   const [paymentLoading, setPaymentLoading] = useState(false);
-  const [phoneError, setPhoneError] = useState(""); // State for phone number validation
+  const [phoneError, setPhoneError] = useState("");
 
   useEffect(() => {
     if (!isAuthenticated) navigate("/login");
@@ -35,29 +35,23 @@ const PlaceOrder = () => {
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  const handlePhoneChange = (value) => {
-    setFormData({ ...formData, phone: value });
-
-    // Extract numeric part excluding country code
-    const numberWithoutCountryCode = value.replace(/^\+91/, "").trim();
-
-    // Validate phone number length
-    if (numberWithoutCountryCode.length < 10) {
+  const handlePhoneChange = (value, country, event, formattedValue) => {
+    const numericPhone = formattedValue.replace(/\D/g, ""); // Remove all non-numeric characters
+    setFormData({ ...formData, phone: numericPhone });
+    
+    if (numericPhone.length < 10) {
       setPhoneError("Phone number must be at least 10 digits");
     } else {
-      setPhoneError(""); // Clear error when valid
+      setPhoneError("");
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Prevent submission if phone number is invalid
-    if (phoneError || formData.phone.replace(/^\+91/, "").length < 10) {
+    if (phoneError || formData.phone.length < 10) {
       alert("Please enter a valid 10-digit phone number.");
       return;
     }
-
     if (!Object.values(formData).every((field) => field.trim())) {
       alert("Please fill in all required fields.");
       return;
@@ -99,7 +93,7 @@ const PlaceOrder = () => {
     const filteredItems = Object.entries(cartItems)
       .filter(([_, item]) => item && item.quantity)
       .map(([key, item]) => ({
-        itemId: item.itemId, // Ensure itemId from cart is used directly
+        itemId: item.itemId,
         quantity: item.quantity,
         sizeOrAge: item.sizeOrAge || "N/A",
       }));
@@ -112,8 +106,6 @@ const PlaceOrder = () => {
       items: filteredItems,
       deliveryInfo: { ...formData },
     };
-
-    console.log("Order Data Sent to Backend:", orderData);
 
     try {
       const response = await fetch(`${BACKEND_URL}/saveorder`, {
@@ -139,21 +131,15 @@ const PlaceOrder = () => {
     <form className="place-order" onSubmit={handleSubmit}>
       <div className="place-order-left">
         <p className="title">Delivery Information</p>
-        <div className="multi-fields">
-          <input type="text" name="firstName" placeholder="First name" value={formData.firstName} onChange={handleChange} required />
-          <input type="text" name="lastName" placeholder="Last name" value={formData.lastName} onChange={handleChange} required />
-        </div>
+        <input type="text" name="firstName" placeholder="First name" value={formData.firstName} onChange={handleChange} required />
+        <input type="text" name="lastName" placeholder="Last name" value={formData.lastName} onChange={handleChange} required />
         <input type="email" name="email" placeholder="Email address" value={formData.email} onChange={handleChange} required />
         <input type="text" name="address" placeholder="Street Address" value={formData.address} onChange={handleChange} required />
-        <div className="multi-fields">
-          <input type="text" name="city" placeholder="City" value={formData.city} onChange={handleChange} required />
-          <input type="text" name="state" placeholder="State" value={formData.state} onChange={handleChange} required />
-        </div>
-        <div className="multi-fields">
-          <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
-          <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
-        </div>
-        <PhoneInput name="phone" placeholder="Phone" country={'in'} value={formData.phone} onChange={handlePhoneChange} required />
+        <input type="text" name="city" placeholder="City" value={formData.city} onChange={handleChange} required />
+        <input type="text" name="state" placeholder="State" value={formData.state} onChange={handleChange} required />
+        <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
+        <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
+        <PhoneInput country={'in'} value={formData.phone} onChange={handlePhoneChange} required />
         {phoneError && <p style={{ color: "red", fontSize: "14px" }}>{phoneError}</p>}
       </div>
       <div className="place-order-right">
