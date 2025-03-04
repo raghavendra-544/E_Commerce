@@ -124,20 +124,11 @@
   .place-order-left .multi-fields input {
     width: 100%;
     padding: 6px;
-  }
-
-  .place-order-left .multi-fields {
-    flex-direction: column;
-    gap: 10px;
+    margin-bottom: 20px;
   }
 
   .place-order-right {
     margin-bottom: 100px;
-  }
-
-  .place-order-left input[name="email"],
-  .place-order-left input[name="address"] {
-    margin-bottom: 20px; /* Increased line spacing */
   }
 }
 
@@ -166,14 +157,10 @@
   .place-order-left .multi-fields input {
     font-size: 14px;
     padding: 5px;
+    margin-bottom: 20px;
   }
 
   .place-order-right {
     margin-bottom: 50px;
-  }
-
-  .place-order-left input[name="email"],
-  .place-order-left input[name="address"] {
-    margin-bottom: 20px; /* Increased line spacing */
   }
 }
