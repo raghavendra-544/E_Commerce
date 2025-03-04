@@ -124,7 +124,11 @@
   .place-order-left .multi-fields input {
     width: 100%;
     padding: 6px;
-    margin-bottom: 20px;
+  }
+
+  .place-order-left .multi-fields {
+    flex-direction: column;
+    gap: 10px;
   }
 
   .place-order-right {
@@ -157,7 +161,6 @@
   .place-order-left .multi-fields input {
     font-size: 14px;
     padding: 5px;
-    margin-bottom: 20px;
   }
 
   .place-order-right {
