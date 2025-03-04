@@ -19,24 +19,22 @@
   margin-bottom: 50px;
 }
 
-.place-order-left input {
-  margin-bottom: 15px;
+/* Standard input styles */
+.place-order-left input,
+.place-order-left .multi-fields input,
+.phone-input-container .form-control {
   width: 100%;
   padding: 10px;
   border: 1px solid #c5c5c5;
   border-radius: 4px;
   outline-color: tomato;
+  font-size: 16px;
+  height: 45px;
 }
 
 .place-order-left .multi-fields {
   display: flex;
   gap: 10px;
-  width: 100%;
-}
-
-.place-order-left .multi-fields input {
-  flex: 1 1 48%;
-  min-width: 180px;
   width: 100%;
 }
 
@@ -46,10 +44,10 @@
   margin-bottom: 150px;
 }
 
-/* Compact PhoneInput customization */
+/* PhoneInput customization */
 .phone-input-container {
   width: 100%;
-  max-width: 400px;
+  max-width: 500px;
 }
 
 .phone-input-container .react-tel-input {
@@ -57,20 +55,15 @@
 }
 
 .phone-input-container .form-control {
-  width: 100% !important;
-  min-width: 180px;
-  height: 36px;
-  font-size: 13px;
-  padding-left: 42px;
-  border-radius: 3px;
-  border: 1px solid #c5c5c5;
-  outline-color: tomato;
+  padding-left: 50px;
 }
 
 .phone-input-container .flag-dropdown {
-  border-radius: 3px 0 0 3px;
+  border-radius: 4px 0 0 4px;
   border-right: 1px solid #c5c5c5;
 }
+
+/* Responsive Styles */
 
 /* For screens up to 1024px */
 @media (max-width: 1024px) {
@@ -83,12 +76,11 @@
   }
 
   .place-order-left input,
-  .place-order-left .multi-fields input {
+  .place-order-left .multi-fields input,
+  .phone-input-container .form-control {
     padding: 8px;
-  }
-
-  .place-order-left .multi-fields {
-    gap: 8px;
+    font-size: 15px;
+    height: 42px;
   }
 }
 
@@ -102,12 +94,6 @@
     font-size: 22px;
   }
 
-  .place-order-left input,
-  .place-order-left .multi-fields input {
-    width: 100%;
-    padding: 6px;
-  }
-
   .place-order-left .multi-fields {
     flex-direction: column;
     gap: 10px;
@@ -117,15 +103,12 @@
     margin-bottom: 100px;
   }
 
-  .phone-input-container {
-    max-width: 420px;
-  }
-
+  .place-order-left input,
+  .place-order-left .multi-fields input,
   .phone-input-container .form-control {
-    font-size: 12px;
-    height: 34px;
-    padding-left: 40px;
-    min-width: 200px; /* Increased by 20px */
+    font-size: 14px;
+    height: 40px;
+    padding: 7px;
   }
 }
 
@@ -147,24 +130,15 @@
     margin-bottom: 30px;
   }
 
-  .place-order-left input,
-  .place-order-left .multi-fields input {
-    font-size: 14px;
-    padding: 5px;
-  }
-
   .place-order-right {
     margin-bottom: 50px;
   }
 
-  .phone-input-container {
-    max-width: 420px;
-  }
-
+  .place-order-left input,
+  .place-order-left .multi-fields input,
   .phone-input-container .form-control {
-    font-size: 11px;
-    height: 30px;
-    padding-left: 38px;
-    min-width: 220px; /* Increased by 20px */
+    font-size: 13px;
+    height: 38px;
+    padding: 6px;
   }
 }
