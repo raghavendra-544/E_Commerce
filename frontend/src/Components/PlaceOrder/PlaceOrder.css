@@ -134,6 +134,11 @@
   .place-order-right {
     margin-bottom: 100px;
   }
+
+  .place-order-left input[name="email"],
+  .place-order-left input[name="address"] {
+    margin-bottom: 20px; /* Increased line spacing */
+  }
 }
 
 /* For screens up to 500px */
@@ -165,5 +170,10 @@
 
   .place-order-right {
     margin-bottom: 50px;
+  }
+
+  .place-order-left input[name="email"],
+  .place-order-left input[name="address"] {
+    margin-bottom: 20px; /* Increased line spacing */
   }
 }
