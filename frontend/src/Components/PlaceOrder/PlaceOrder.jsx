@@ -152,11 +152,9 @@ const PlaceOrder = () => {
           <input type="text" name="firstName" placeholder="First name" value={formData.firstName} onChange={handleChange} required />
           <input type="text" name="lastName" placeholder="Last name" value={formData.lastName} onChange={handleChange} required />
         </div>
-        <div className="multi-fields">
         <input type="email" name="email" placeholder="Email address" value={formData.email} onChange={handleChange} required />
         {emailError && <p style={{ color: "red", fontSize: "14px" }}>{emailError}</p>}
         <input type="text" name="address" placeholder="Street Address" value={formData.address} onChange={handleChange} required />
-        </div>
         <div className="multi-fields">
           <input type="text" name="city" placeholder="City" value={formData.city} onChange={handleChange} required />
           <input type="text" name="state" placeholder="State" value={formData.state} onChange={handleChange} required />
