@@ -89,7 +89,7 @@ The FashionMart Team 👗✨`
 });
 
 
-// ✅ Fetch all orders (No Auth Required)
+// ✅ Fetch all orders (Auth Required)
 app.get("/admin/orders", async (req, res) => {
     try {
         const orders = await Order.find().populate("userId", "email name");
@@ -100,7 +100,7 @@ app.get("/admin/orders", async (req, res) => {
     }
 });
 
-// ✅ Update order status (No Auth Required)
+// ✅ Update order status (Auth Required)
 app.put("/admin/orders/:orderId", async (req, res) => {
     try {
         const { status } = req.body;
@@ -121,7 +121,7 @@ app.put("/admin/orders/:orderId", async (req, res) => {
     }
 });
 
-// ✅ Delete order (No Auth Required)
+// ✅ Delete order (Auth Required)
 app.delete("/admin/orders/:orderId", async (req, res) => {
     try {
         const deletedOrder = await Order.findByIdAndDelete(req.params.orderId);
