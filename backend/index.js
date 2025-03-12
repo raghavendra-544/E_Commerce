@@ -136,6 +136,52 @@ app.delete("/admin/orders/:orderId", async (req, res) => {
     }
 });
 
+// ✅ Admin Model
+const AdminSchema = new mongoose.Schema({
+    email: { type: String, required: true, unique: true },
+    password: { type: String, required: true }
+});
+
+const Admin = mongoose.model("Admin", AdminSchema);
+
+// ✅ Function to Create Default Admin
+const createDefaultAdmin = async () => {
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
+
+    if (!adminEmail || !adminPassword) {
+        console.error("❌ ADMIN_EMAIL or ADMIN_PASSWORD entered wrong");
+        return;
+    }
+
+    const existingAdmin = await Admin.findOne({ email: adminEmail });
+
+    if (!existingAdmin) {
+        const hashedPassword = await bcrypt.hash(adminPassword, 10);
+        await Admin.create({ email: adminEmail, password: hashedPassword });
+        console.log(`✅ Default admin created: ${adminEmail} / (hidden password)`);
+    }
+};
+
+// ✅ Admin Login Route
+app.post("/admin/login", async (req, res) => {
+    const { email, password } = req.body;
+
+    try {
+        const admin = await Admin.findOne({ email });
+        if (!admin) return res.status(400).json({ error: "Admin not found" });
+
+        const isMatch = await bcrypt.compare(password, admin.password);
+        if (!isMatch) return res.status(400).json({ error: "Invalid credentials" });
+
+        const token = jwt.sign({ id: admin._id }, process.env.JWT_SECRET, { expiresIn: "1d" });
+        res.json({ token });
+
+    } catch (error) {
+        res.status(500).json({ error: "Server error" });
+    }
+});
+
 // MongoDB Connection
 mongoose.connect(process.env.MONGO_URL, {
     useNewUrlParser: true,
