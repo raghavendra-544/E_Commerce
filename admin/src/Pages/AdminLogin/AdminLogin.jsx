@@ -19,7 +19,7 @@ const AdminLogin = ({ setIsAuthenticated }) => {
             const res = await axios.post(`${BACKEND_URL}/admin/login`, { email, password });
             localStorage.setItem("admin-token", res.data.token);
             setIsAuthenticated(true); // ✅ Update state to show Navbar and Admin panel
-            navigate("/admin");
+            navigate("/");
         } catch (err) {
             setError(err.response?.data?.error || "Login failed");
         }
