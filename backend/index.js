@@ -88,6 +88,47 @@ The FashionMart Team 👗✨`
     }
 });
 
+// 📌 Send Order Confirmation Email
+app.post("/send-confirmation-email", async (req, res) => {
+    const { email, orderId, totalCost, items } = req.body;
+
+    if (!email || !orderId || !totalCost || !items) {
+        return res.status(400).json({ message: "Missing required order details." });
+    }
+
+    // 📌 Format order items into a readable string
+    const orderItems = items.map(item => `• ${item.itemId} (Qty: ${item.quantity})`).join("\n");
+
+    const mailOptions = {
+        from: process.env.EMAIL_USER,
+        to: email,
+        subject: "🎉 Your Order is Confirmed! (FashionMart)",
+        text: `Hey there! 👋
+
+Thank you for shopping with us! Your order has been confirmed. 🛍️
+
+🆔 Order ID: ${orderId}
+💰 Total Cost: ₹${totalCost}
+📦 Items Ordered:
+${orderItems}
+
+Your order is now being processed, and we’ll notify you when it ships. 🚚💨 
+
+Stay stylish,  
+The FashionMart Team 👗✨
+        `,
+    };
+
+    try {
+        await transporter.sendMail(mailOptions);
+        res.status(200).json({ message: "Order confirmation email sent!" });
+    } catch (error) {
+        console.error("Error sending order confirmation email:", error);
+        res.status(500).json({ message: "Failed to send email." });
+    }
+});
+
+
 
 // ✅ Fetch all orders (Auth Required)
 app.get("/admin/orders", async (req, res) => {

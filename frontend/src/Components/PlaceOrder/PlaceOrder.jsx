@@ -142,6 +142,20 @@ const handleSubmit = async (e) => {
 
       if (!response.ok) throw new Error(await response.text());
 
+      // ✅ Send order confirmation email
+      await fetch(`${BACKEND_URL}/send-confirmation-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          orderId: orderData.orderId,
+          totalCost: orderData.totalCost,
+          items: filteredItems,
+        }),
+      });
+
       clearCart();
       navigate("/myorders");
     } catch (error) {
