@@ -27,7 +27,7 @@ app.use(cors({
     credentials: true,  // Allow cookies if necessary
 }));
 
-// ✅ Authentication Middleware
+// Authentication Middleware
 const fetchUser = (req, res, next) => {
     const token = req.header("auth-token");
     if (!token) {
@@ -88,7 +88,7 @@ The FashionMart Team 👗✨`
     }
 });
 
-// 📌 Send Order Confirmation Email
+// Send Order Confirmation Email
 app.post("/send-confirmation-email", async (req, res) => {
     const { email, orderId, totalCost, items } = req.body;
 
@@ -96,7 +96,7 @@ app.post("/send-confirmation-email", async (req, res) => {
         return res.status(400).json({ message: "Missing required order details." });
     }
 
-    // 📌 Format order items into a readable string
+    // Format order items into a readable string
     const orderItems = items.map(item => `• ${item.itemId} (Qty: ${item.quantity})`).join("\n");
 
     const mailOptions = {
@@ -130,7 +130,7 @@ The FashionMart Team 👗✨
 
 
 
-// ✅ Fetch all orders (Auth Required)
+// Fetch all orders (Auth Required)
 app.get("/admin/orders", async (req, res) => {
     try {
         const orders = await Order.find().populate("userId", "email name");
@@ -141,7 +141,7 @@ app.get("/admin/orders", async (req, res) => {
     }
 });
 
-// ✅ Update order status (Auth Required)
+// Update order status (Auth Required)
 app.put("/admin/orders/:orderId", async (req, res) => {
     try {
         const { status } = req.body;
@@ -162,7 +162,7 @@ app.put("/admin/orders/:orderId", async (req, res) => {
     }
 });
 
-// ✅ Delete order (Auth Required)
+// Delete order (Auth Required)
 app.delete("/admin/orders/:orderId", async (req, res) => {
     try {
         const deletedOrder = await Order.findByIdAndDelete(req.params.orderId);
@@ -177,7 +177,7 @@ app.delete("/admin/orders/:orderId", async (req, res) => {
     }
 });
 
-// ✅ Admin Model
+// Admin Model
 const AdminSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true }
@@ -185,7 +185,7 @@ const AdminSchema = new mongoose.Schema({
 
 const Admin = mongoose.model("Admin", AdminSchema);
 
-// ✅ Function to Create Default Admin
+// Function to Create Default Admin
 const createDefaultAdmin = async () => {
     const adminEmail = process.env.ADMIN_EMAIL;
     const adminPassword = process.env.ADMIN_PASSWORD;
@@ -200,11 +200,11 @@ const createDefaultAdmin = async () => {
     if (!existingAdmin) {
         const hashedPassword = await bcrypt.hash(adminPassword, 10);
         await Admin.create({ email: adminEmail, password: hashedPassword });
-        console.log(`✅ Default admin created: ${adminEmail} / (hidden password)`);
+        console.log(`Default admin created: ${adminEmail} / (hidden password)`);
     }
 };
 
-// ✅ Admin Login Route
+// Admin Login Route
 app.post("/admin/login", async (req, res) => {
     const { email, password } = req.body;
 
