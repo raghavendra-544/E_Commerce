@@ -167,6 +167,27 @@
     border-color: #ff4141;
 }
 
+.popup-message {
+    margin-top: 15px;
+    padding: 12px 20px;
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    border-radius: 5px;
+    font-size: 16px;
+    width: 100%; /* Full width of container */
+    max-width: 400px; /* Optional: limit max width */
+    animation: fadeInOut 3s ease;
+    letter-spacing: 0.5px; /* Adds spacing between characters */
+}
+
+.popup-message a {
+    color: #0e6b85;
+    text-decoration: none; /* Removes underline */
+    margin-left: 15px; /* Adds space between text and link */
+    font-weight: bold;
+}
+
 
 @media(max-width:1280px) {
     .productdisplay {

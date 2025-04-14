@@ -45,6 +45,9 @@ const CartItems = () => {
   const [showCoupons, setShowCoupons] = useState(false);
   const [shippingFee, setShippingFee] = useState(100);
   const [freeShippingMessage, setFreeShippingMessage] = useState("");
+  const [showPopup, setShowPopup] = useState(false); // Popup state
+  const [removedItem, setRemovedItem] = useState(null); // Track removed item
+  const [undoTimeout, setUndoTimeout] = useState(null); // Timeout for undo feature
 
   const availableCoupons = [
     { code: "DISCOUNT10", discount: 0.10, minAmount: 2000, description: "10% off on orders above ₹2000" },
@@ -74,7 +77,7 @@ const CartItems = () => {
           product={product}
           quantity={cartItem.quantity}
           size={cartItem.sizeOrAge}
-          onRemove={() => deleteFromCart(cartItem.itemId, cartItem.sizeOrAge)}
+          onRemove={() => handleRemove(cartItem.itemId, cartItem.sizeOrAge)}
           onIncrease={() => handleIncreaseQuantity(cartItem.itemId, cartItem.sizeOrAge)}
           onDecrease={() => removeFromCart(cartItem.itemId, cartItem.sizeOrAge)}
         />
@@ -82,6 +85,27 @@ const CartItems = () => {
       </React.Fragment>
     );
   });
+
+  const handleRemove = (itemId, sizeOrAge) => {
+    const itemToRemove = cartItems.find(item => item.itemId === itemId && item.sizeOrAge === sizeOrAge);
+    if (itemToRemove) {
+      setRemovedItem(itemToRemove); // Store the removed item
+      deleteFromCart(itemId, sizeOrAge);
+      setShowPopup(true); // Show the popup when an item is removed
+
+      // Set a timeout for the undo popup and auto close it
+      const timeout = setTimeout(() => setShowPopup(false), 3000);
+      setUndoTimeout(timeout);
+    }
+  };
+
+  const handleUndoRemove = () => {
+    if (removedItem) {
+      addToCart(removedItem.itemId, removedItem.sizeOrAge); // Re-add the item back
+      setShowPopup(false); // Hide the popup
+      clearTimeout(undoTimeout); // Clear the undo timeout
+    }
+  };
 
   const cartTotal = getTotalCartAmount();
   const discountedTotal = cartTotal - cartTotal * discount;
@@ -217,6 +241,13 @@ const CartItems = () => {
             {error && <p style={{ color: "red" }}>{error}</p>}
             {freeShippingMessage && <p>{freeShippingMessage}</p>}
           </div>
+        </div>
+      )}
+
+      {showPopup && (
+        <div className="popup-message">
+          <p>Item removed from cart</p>
+          <button onClick={handleUndoRemove}>Undo</button>
         </div>
       )}
     </div>

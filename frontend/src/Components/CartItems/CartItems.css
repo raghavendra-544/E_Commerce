@@ -165,6 +165,33 @@
     transform: scale(1);
 }
 
+.popup-message {
+    display: flex; /* Use flexbox to align items in a row */
+    align-items: center; /* Vertically center the items */
+    justify-content: space-between; /* Distribute space between the message and the button */
+    padding: 10px;
+    background-color: #d4edda; /* Light green background */
+    border: 1px solid #c3e6cb; /* Border color */
+    color: #155724; /* Text color */
+    border-radius: 5px; /* Rounded corners */
+    width: 100%; /* Ensures the popup spans full width of its container */
+  }
+  
+  .popup-message p {
+    margin: 0; /* Remove any margin to keep it aligned to the left */
+  }
+  
+  .popup-message button {
+    background: none; /* No background */
+    color: #ffeb3b; /* Yellow text color */
+    border: none; /* Remove the border */
+    text-decoration: none; /* Remove the underline */
+    font-weight: bold; /* Make the text bold */
+    cursor: pointer; /* Change cursor to pointer */
+    padding: 0; /* Remove any padding */
+  }
+  
+
 /* Responsive Design */
 
 /* Tablets */

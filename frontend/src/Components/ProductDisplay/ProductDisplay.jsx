@@ -3,22 +3,22 @@ import './ProductDisplay.css';
 import star_icon from "../Assets/star_icon.png";
 import star_dull_icon from "../Assets/star_dull_icon.png";
 import { ShopContext } from '../../Context/ShopContext';
+import { Link } from 'react-router-dom';
 
 const ProductDisplay = (props) => {
     const { product } = props;
     const { addToCart } = useContext(ShopContext) || {};
     
-    const [selectedSize, setSelectedSize] = useState(""); // Manage selected size
-    const [selectedAge, setSelectedAge] = useState(""); // Manage selected age for Kids section
+    const [selectedSize, setSelectedSize] = useState("");
+    const [selectedAge, setSelectedAge] = useState("");
+    const [showPopup, setShowPopup] = useState(false); // For popup message
 
-    // Handle size selection
     const handleSizeSelect = (size) => {
-        setSelectedSize(size); // Set selected size
+        setSelectedSize(size);
     };
 
-    // Handle age selection for kids
     const handleAgeSelect = (age) => {
-        setSelectedAge(age); // Set selected age
+        setSelectedAge(age);
     };
 
     const handleAddToCart = () => {
@@ -26,11 +26,14 @@ const ProductDisplay = (props) => {
             alert("Please select a size or age before adding to the cart.");
             return;
         }
-        const sizeOrAge = selectedAge || selectedSize; // Choose either size or age
-        addToCart(product?.id, sizeOrAge); // Add to cart with selected size/age
+        const sizeOrAge = selectedAge || selectedSize;
+        addToCart(product?.id, sizeOrAge);
+
+        // Show success popup
+        setShowPopup(true);
+        setTimeout(() => setShowPopup(false), 3000);
     };
 
-    // Check if the product is a kid's product
     const isKidsProduct = product && product.category === "kid";
 
     return (
@@ -86,6 +89,12 @@ const ProductDisplay = (props) => {
                 )}
 
                 <button onClick={handleAddToCart}>ADD TO CART</button>
+
+                {showPopup && (
+                    <div className="popup-message">
+                        Item added to cart&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<Link to="/cart">Go to cart</Link>
+                    </div>
+                )}
             </div>
         </div>
     );
