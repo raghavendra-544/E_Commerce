@@ -161,6 +161,14 @@ const CartItems = () => {
       </div>
       <hr />
       {renderCartItems()}
+
+      {showPopup && (
+        <div className="popup-message">
+          <p>Item removed from cart</p>
+          <button onClick={handleUndoRemove}>Undo</button>
+        </div>
+      )}
+
       {cartItems.length === 0 || cartTotal === 0 ? (
         <p>Your cart is empty.</p>
       ) : (
@@ -241,13 +249,6 @@ const CartItems = () => {
             {error && <p style={{ color: "red" }}>{error}</p>}
             {freeShippingMessage && <p>{freeShippingMessage}</p>}
           </div>
-        </div>
-      )}
-
-      {showPopup && (
-        <div className="popup-message">
-          <p>Item removed from cart</p>
-          <button onClick={handleUndoRemove}>Undo</button>
         </div>
       )}
     </div>
