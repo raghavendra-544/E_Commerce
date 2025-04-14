@@ -166,7 +166,7 @@
         max-width: 350px;
         height: auto;
         padding: 15px 20px;
-        margin-top: 40px; /* Move container down by 20px (more than before) */
+        margin-top: 60px; /* Move container down by 20px (more than before) */
     }
     .loginsignup-container h1 {
         font-size: 18px;
@@ -208,7 +208,7 @@
         max-width: 90%;
         height: auto;
         padding: 15px 20px;
-        margin-top: 40px; /* Move container down by 20px (more than before) */
+        margin-top: 60px; /* Move container down by 20px (more than before) */
     }
     .loginsignup-container h1 {
         font-size: 18px;
