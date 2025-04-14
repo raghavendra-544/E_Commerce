@@ -183,20 +183,14 @@
   
   .popup-message button {
     background: none; /* No background */
-<<<<<<< HEAD
     color: #887b04; /* Yellow text color */
-=======
-    color: #b8860b; /* Yellow text color */
->>>>>>> 27a7fdb48aa54dbcf30d53ec6bd4bbdb4c74abc5
     border: none; /* Remove the border */
     text-decoration: none; /* Remove the underline */
     font-weight: bold; /* Make the text bold */
     cursor: pointer; /* Change cursor to pointer */
     padding: 0; /* Remove any padding */
   }
-  
-
-/* Responsive Design */
+/*  Responsive Design */
 
 /* Tablets */
 @media(max-width:1280px) {
