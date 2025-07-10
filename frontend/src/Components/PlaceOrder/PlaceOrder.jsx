@@ -26,11 +26,11 @@ const PlaceOrder = () => {
     firstName: "",
     lastName: "",
     email: "",
+    houseNumber: "",
     address: "",
     city: "",
     state: "",
     postalCode: "",
-    country: "",
     phone: "",
   });
 
@@ -174,14 +174,14 @@ const handleSubmit = async (e) => {
         </div>
         <input type="email" name="email" placeholder="Email address" value={formData.email} onChange={handleChange} required />
         {emailError && <p style={{ color: "red", fontSize: "14px" }}>{emailError}</p>}
-        <input type="text" name="address" placeholder="Street Address" value={formData.address} onChange={handleChange} required />
+        <input type="text" name="houseNumber" placeholder="House No. / Door No." value={formData.houseNumber || ""} onChange={handleChange} required/>
+        <input type="text" name="address" placeholder="Street Address" value={formData.address} onChange={handleChange} required/>
         <div className="multi-fields">
           <input type="text" name="city" placeholder="City" value={formData.city} onChange={handleChange} required />
           <input type="text" name="state" placeholder="State" value={formData.state} onChange={handleChange} required />
         </div>
         <div className="multi-fields">
           <input type="text" name="postalCode" placeholder="Postal Code" value={formData.postalCode} onChange={handleChange} required />
-          <input type="text" name="country" placeholder="Country" value={formData.country} onChange={handleChange} required />
         </div>
         <PhoneInput name="phone" placeholder="Phone" country={'in'} onlyCountries={['in']} value={formData.phone} onChange={handlePhoneChange} required containerClass="phone-input-container"/>
         {phoneError && <p style={{ color: "red", fontSize: "14px" }}>{phoneError}</p>}
