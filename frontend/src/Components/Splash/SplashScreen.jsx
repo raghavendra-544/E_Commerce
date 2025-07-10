@@ -27,7 +27,7 @@ const SplashScreen = ({ onFinish }) => {
   return (
     <div className={`splash-container ${bgChange ? 'bg-transition' : ''}`}>
       <img src={logo} alt="FashionMart Logo" className="splash-logo" />
-      <h1 className="splash-title">FashionMart</h1>
+      <h1 className="splash-title">FASHIONMART</h1>
       <p className="splash-tagline">
         Where <span>Fashion</span> Meets <span>Innovation <img src={innov} alt="Innovation Icon" className="innovation-icon" /> </span>
       </p>
