@@ -3,17 +3,22 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@testing-library/user-event": "^14.6.0",
     "axios": "^1.7.9",
     "babel-loader": "^9.2.1",
+    "country-state-city": "^3.2.1",
     "jio": "^3.45.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-phone-input-2": "^2.15.1",
     "react-router-dom": "^7.1.2",
     "react-scripts": "^5.0.1",
+    "three": "^0.187.0",
     "web-vitals": "^4.2.4"
   },
   "scripts": {

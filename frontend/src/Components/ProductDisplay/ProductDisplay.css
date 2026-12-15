@@ -375,3 +375,66 @@
         font-size: 16px;
     }
 }
+
+
+/* ==================================
+   PRODUCT IMAGE TRY-ON BUTTON
+================================== */
+
+.productdisplay-img {
+    position: relative;
+}
+
+.product-tryon-button {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 11px 19px;
+
+    background: #ffffff;
+    color: #222222;
+
+    border: 1px solid #dddddd;
+    border-radius: 25px;
+
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+
+    transition: all 0.25s ease;
+}
+
+.product-tryon-button span {
+    font-size: 17px;
+    color: #ff4141;
+}
+
+.product-tryon-button:hover {
+    background: #ff4141;
+    color: #ffffff;
+    border-color: #ff4141;
+    transform: translateY(-2px);
+}
+
+.product-tryon-button:hover span {
+    color: #ffffff;
+}
+
+@media (max-width: 600px) {
+    .product-tryon-button {
+        right: 10px;
+        bottom: 10px;
+        padding: 9px 14px;
+        font-size: 11px;
+    }
+}

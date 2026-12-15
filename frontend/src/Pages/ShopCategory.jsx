@@ -1,96 +1,137 @@
-import React, { useContext, useState, useEffect } from 'react'; 
+
+import React, { useContext, useState, useEffect } from 'react';
 import './CSS/ShopCategory.css';
 import { ShopContext } from '../Context/ShopContext';
 import Item from '../Components/Item/Item';
-import NewCollections from '../Components/NewCollections/NewCollections'; // Import NewCollections component
+import NewCollections from '../Components/NewCollections/NewCollections';
+import { useNavigate } from 'react-router-dom';
 
 const ShopCategory = (props) => {
-  const { all_product } = useContext(ShopContext) || {}; // Assuming all_product is available in the context
+    const { all_product } = useContext(ShopContext) || {};
+    const navigate = useNavigate();
 
-  // State to manage the selected sort option
-  const [sortOption, setSortOption] = useState('category'); // Default sorting by category
-  const [sortedProductList, setSortedProductList] = useState([]);
-  const [productsToShow, setProductsToShow] = useState(12); // Number of products to display initially
+    const [sortOption, setSortOption] = useState('category');
+    const [sortedProductList, setSortedProductList] = useState([]);
+    const [productsToShow] = useState(12);
 
-  // Function to handle sorting option change
-  const handleSortChange = (e) => {
-    setSortOption(e.target.value);
-  };
+    const handleSortChange = (e) => {
+        setSortOption(e.target.value);
+    };
 
-  // Function to load more products when the "Explore More" div is clicked
-  const handleExploreMore = () => {
-    setProductsToShow(prev => prev + 12); // Load 12 more products when clicked
-  };
+    // Navigate to Products page and scroll to the top
+    const handleExploreMore = () => {
+        navigate('/products');
 
-  useEffect(() => {
-    let sorted = [...all_product]; // Use all_product for sorting
+        // Reset scroll position after navigation
+        window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: 'instant'
+        });
+    };
 
-    // Sort by price (Low to High)
-    if (sortOption === 'priceLowToHigh') {
-      sorted = sorted.sort((a, b) => a.new_price - b.new_price);
-    }
-    // Sort by price (High to Low)
-    else if (sortOption === 'priceHighToLow') {
-      sorted = sorted.sort((a, b) => b.new_price - a.new_price);
-    }
-    // Sort by Latest (New Collections)
-    else if (sortOption === 'newCollections') {
-      sorted = sorted.sort((a, b) => new Date(b.date) - new Date(a.date)); // Sorting based on 'date' field
-    }
+    useEffect(() => {
+        let sorted = [...(all_product || [])];
 
-    // Category filter (the category is passed as a prop)
-    const filteredProducts = sorted.filter((item) => props.category === item.category || props.category === 'all');
-
-    // Set the sorted and filtered list
-    setSortedProductList(filteredProducts);
-  }, [sortOption, all_product, props.category]); // Re-run when sortOption or category changes
-
-  return (
-    <div className='shop-category'>
-      <img className='shopcategory-banner' src={props.banner} alt="" />
-      
-      <div className="shopcategory-indexSort">
-        <p>
-          <span>Showing 1-{productsToShow}</span> out of {all_product.length} products
-        </p>
-        
-        <div className="shopcategory-sort">
-          Sort by 
-          <select onChange={handleSortChange} value={sortOption}>
-            <option value="category">Category</option>
-            <option value="priceLowToHigh">Price: Low to High</option>
-            <option value="priceHighToLow">Price: High to Low</option>
-            <option value="newCollections">Latest</option>  {/* Updated value */}
-          </select>
-        </div>
-      </div>
-
-      {/* Conditional Rendering */}
-      {sortOption === 'newCollections' ? (
-        <NewCollections /> // If "Latest" is selected, show the NewCollections component
-      ) : (
-        <div className="shopcategory-products">
-          {sortedProductList.slice(0, productsToShow).map((item, i) => { // Show products based on productsToShow state
-            return (
-              <Item 
-                key={i} 
-                id={item.id} 
-                name={item.name} 
-                image={item.image} 
-                new_price={item.new_price} 
-                old_price={item.old_price} 
-              />
+        if (sortOption === 'priceLowToHigh') {
+            sorted.sort((a, b) => a.new_price - b.new_price);
+        } else if (sortOption === 'priceHighToLow') {
+            sorted.sort((a, b) => b.new_price - a.new_price);
+        } else if (sortOption === 'newCollections') {
+            sorted.sort(
+                (a, b) => new Date(b.date) - new Date(a.date)
             );
-          })}
-        </div>
-      )}
+        }
 
-      {/* "Explore More" functionality */}
-      <div className="shopcategory-loadmore" onClick={handleExploreMore}>
-        Explore More
-      </div>
-    </div>
-  );
+        const filteredProducts = sorted.filter(
+            (item) =>
+                props.category === item.category ||
+                props.category === 'all'
+        );
+
+        setSortedProductList(filteredProducts);
+
+    }, [sortOption, all_product, props.category]);
+
+    return (
+        <div className='shop-category'>
+
+            <img
+                className='shopcategory-banner'
+                src={props.banner}
+                alt="Fashion category banner"
+            />
+
+            <div className="shopcategory-indexSort">
+
+                <p>
+                    <span>
+                        Showing 1-{Math.min(
+                            productsToShow,
+                            sortedProductList.length
+                        )}
+                    </span>
+                    {' '}out of {sortedProductList.length} products
+                </p>
+
+                <div className="shopcategory-sort">
+                    Sort by
+
+                    <select
+                        onChange={handleSortChange}
+                        value={sortOption}
+                    >
+                        <option value="category">Category</option>
+                        <option value="priceLowToHigh">
+                            Price: Low to High
+                        </option>
+                        <option value="priceHighToLow">
+                            Price: High to Low
+                        </option>
+                        <option value="newCollections">
+                            Latest
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            {sortOption === 'newCollections' ? (
+
+                <NewCollections />
+
+            ) : (
+
+                <div className="shopcategory-products">
+
+                    {sortedProductList
+                        .slice(0, productsToShow)
+                        .map((item) => (
+
+                            <Item
+                                key={item._id || item.id}
+                                id={item.id}
+                                name={item.name}
+                                image={item.image}
+                                new_price={item.new_price}
+                                old_price={item.old_price}
+                            />
+
+                        ))}
+
+                </div>
+
+            )}
+
+            <div
+                className="shopcategory-loadmore"
+                onClick={handleExploreMore}
+            >
+                Explore More
+            </div>
+
+        </div>
+    );
 };
 
 export default ShopCategory;

@@ -1,169 +1,490 @@
-/* Base styles */
+
+/* =========================================
+   PLACE ORDER - MAIN LAYOUT
+========================================= */
+
 .place-order {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 50px;
-  margin-top: 50px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 70px;
+
+    width: 90%;
+    max-width: 1200px;
+    margin: 55px auto 80px;
 }
 
+/* =========================================
+   LEFT SECTION - DELIVERY INFORMATION
+========================================= */
+
 .place-order-left {
-  width: 100%;
-  max-width: 500px;
+    width: 100%;
+    max-width: 550px;
+    flex: 1;
 }
 
 .place-order-left .title {
-  font-size: 30px;  
-  font-weight: 600;
-  margin-bottom: 50px;
+    font-size: 28px;
+    font-weight: 600;
+    color: #222;
+
+    margin: 0 0 30px;
+    padding-bottom: 15px;
+
+    border-bottom: 1px solid #e5e5e5;
 }
+
+/* =========================================
+   INPUT FIELDS
+========================================= */
 
 .place-order-left input {
-  margin-bottom: 15px;
-  width: calc(100% - 20px);
-  padding: 10px;
-  border: 1px solid #c5c5c5;
-  border-radius: 4px;
-  outline-color: tomato;
+    display: block;
+
+    width: 100%;
+    height: 45px;
+
+    box-sizing: border-box;
+
+    margin-bottom: 17px;
+    padding: 0 14px;
+
+    border: 1px solid #d5d5d5;
+    border-radius: 6px;
+
+    outline: none;
+
+    background: #fff;
+    color: #333;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
 }
+
+.place-order-left input::placeholder {
+    color: #999;
+}
+
+.place-order-left input:focus {
+    border-color: #555;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
+}
+
+/* =========================================
+   FIRST NAME / LAST NAME / MULTI FIELDS
+========================================= */
 
 .place-order-left .multi-fields {
-  display: flex;
-  gap: 10px;
-  width: 100%;
+    display: flex;
+    align-items: flex-start;
+
+    gap: 15px;
+    width: 100%;
 }
 
-.place-order-left .multi-fields input {
-  flex: 1 1 48%;
-  min-width: 180px;
-  width: calc(100% - 20px);
+.place-order-left .multi-fields input,
+.place-order-left .multi-fields select {
+    flex: 1;
+    min-width: 0;
 }
 
-.place-order-right {
-  width: 100%;
-  max-width: max(40%, 500px);
-  margin-bottom: 150px;
+/* =========================================
+   STATE AND CITY DROPDOWNS
+========================================= */
+
+.place-order-left select {
+    display: block;
+
+    width: 100%;
+    height: 45px;
+
+    box-sizing: border-box;
+
+    margin-bottom: 17px;
+    padding: 0 35px 0 14px;
+
+    border: 1px solid #d5d5d5;
+    border-radius: 6px;
+
+    background-color: #fff;
+    color: #333;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+
+    outline: none;
+    cursor: pointer;
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+
+    appearance: auto;
 }
 
-/* Phone input customization */
-.react-tel-input .form-control {
-  font-family: 'Poppins', sans-serif;
-  font-size: 14px; /* Reduced font size */
-  height: 40px; /* Reduced height */
+.place-order-left select:focus {
+    border-color: #555;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
 }
 
-.react-tel-input .flag-dropdown {
-  border-radius: 4px 0 0 4px;
-  font-family: 'Poppins', sans-serif;
+.place-order-left select:disabled {
+    background-color: #f3f3f3;
+    color: #aaa;
+    border-color: #e2e2e2;
+    cursor: not-allowed;
 }
 
-.react-tel-input {
-  font-family: 'Poppins', sans-serif;
+.place-order-left select option {
+    background: #fff;
+    color: #333;
 }
 
-/* PhoneInput will automatically adjust width based on parent container */
+/* =========================================
+   PHONE INPUT
+========================================= */
+
 .phone-input-container {
-  width: 100%; /* Ensures full width */
-  max-width: 500px; /* Limits max width for larger screens */
+    width: 100% !important;
+    max-width: 550px;
+    margin-bottom: 17px;
 }
 
-/* Ensures the input field remains responsive */
 .phone-input-container .react-tel-input {
-  width: 100%;
+    width: 100%;
+    font-family: 'Poppins', sans-serif;
 }
 
 .phone-input-container .form-control {
-  width: 100% !important; /* Expands input width */
-  min-width: 250px; /* Ensures a reasonable minimum width */
-  height: 35px; /* Reduced height */
-  font-size: 14px; /* Reduced font size */
-  padding-left: 50px; /* Keeps flag and input text aligned */
-  border-radius: 4px; /* Matches other input fields */
+    width: 100% !important;
+    height: 45px !important;
+
+    box-sizing: border-box;
+
+    padding-left: 52px !important;
+
+    border: 1px solid #d5d5d5 !important;
+    border-radius: 6px !important;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px !important;
+
+    outline: none;
 }
 
-/* Adjusts flag dropdown alignment */
+.phone-input-container .form-control:focus {
+    border-color: #555 !important;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
+}
+
 .phone-input-container .flag-dropdown {
-  border-radius: 4px 0 0 4px;
+    border: 1px solid #d5d5d5 !important;
+    border-radius: 6px 0 0 6px !important;
+    background: #f8f8f8 !important;
 }
 
-/* For screens up to 1024px */
-@media (max-width: 1024px) {
-  .place-order {
-    gap: 30px;
-  }
-
-  .place-order-left .title {
-    font-size: 26px;
-  }
-
-  .place-order-left input,
-  .place-order-left .multi-fields input {
-    width: calc(100% - 15px);
-    padding: 8px;
-  }
-
-  .place-order-left .multi-fields {
-    gap: 8px;
-  }
+.phone-input-container .selected-flag {
+    border-radius: 6px 0 0 6px !important;
 }
 
-/* For screens up to 800px */
-@media (max-width: 800px) {
-  .phone-input-container .form-control {
-    width: calc(100% + 14px) !important;
-  }
-  .place-order {
-    gap: 20px;
-  }
+.phone-input-container .country-list {
+    z-index: 1000;
+    font-family: 'Poppins', sans-serif;
+}
 
-  .place-order-left .title {
-    font-size: 22px;
-  }
+/* =========================================
+   VALIDATION MESSAGES
+========================================= */
 
-  .place-order-left input,
-  .place-order-left .multi-fields input {
+.place-order-left p[style*="color: red"] {
+    margin: -9px 0 13px;
+    font-size: 12px !important;
+    line-height: 1.5;
+}
+
+/* =========================================
+   RIGHT SECTION - CART SUMMARY
+========================================= */
+
+.place-order-right {
     width: 100%;
-    padding: 6px;
-  }
+    max-width: 440px;
+    flex: 0 0 40%;
 
-  .place-order-left .multi-fields {
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .place-order-right {
-    margin-bottom: 100px;
-  }
+    margin-top: 8px;
+    margin-bottom: 80px;
 }
 
-/* For screens up to 500px */
-@media (max-width: 500px) {
-  .phone-input-container .form-control {
-    width: calc(100% + 14px) !important;
-  }
-  .place-order {
-    flex-direction: column;
+.place-order-right .cartitems-total {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 30px;
+
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+
+    background: #fff;
+
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.045);
+}
+
+.place-order-right .cartitems-total h1 {
+    margin: 0 0 20px;
+
+    color: #222;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.place-order-right .cartitems-total > p {
+    margin-bottom: 20px;
+    color: #666;
+    font-size: 13px;
+}
+
+.place-order-right .cartitems-total-item {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
+
     gap: 15px;
-  }
+    margin: 16px 0;
 
-  .place-order-left, .place-order-right {
-    max-width: 100%;
-    padding: 0 10px;
-  }
-
-  .place-order-left .title {
-    font-size: 18px;
-    margin-bottom: 30px;
-  }
-
-  .place-order-left input,
-  .place-order-left .multi-fields input {
+    color: #444;
     font-size: 14px;
-    padding: 5px;
-  }
+}
 
-  .place-order-right {
-    margin-bottom: 50px;
-  }
+.place-order-right .cartitems-total-item p {
+    margin: 0;
+}
+
+.place-order-right .cartitems-total-item h3 {
+    margin: 0;
+    color: #222;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.place-order-right .cartitems-total hr {
+    height: 1px;
+    border: none;
+    background: #e8e8e8;
+}
+
+/* =========================================
+   PROCEED TO PAYMENT BUTTON
+========================================= */
+
+.place-order-right .cartitems-total button {
+    width: 100%;
+    height: 48px;
+
+    margin-top: 25px;
+    padding: 0 15px;
+
+    border: none;
+    border-radius: 6px;
+
+    background:#ff5a5a;
+    color: #fff;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+
+    letter-spacing: 0.5px;
+
+    cursor: pointer;
+
+    transition: background 0.25s ease,
+                transform 0.2s ease;
+}
+
+.place-order-right .cartitems-total button:hover:not(:disabled) {
+    background: #e94b4b;
+    transform: translateY(-2px);
+}
+
+.place-order-right .cartitems-total button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 1024px) {
+
+    .place-order {
+        width: 92%;
+        gap: 35px;
+        margin-top: 40px;
+    }
+
+    .place-order-left {
+        max-width: 520px;
+    }
+
+    .place-order-left .title {
+        font-size: 25px;
+        margin-bottom: 25px;
+    }
+
+    .place-order-right {
+        max-width: 380px;
+    }
+
+    .place-order-right .cartitems-total {
+        padding: 24px;
+    }
+}
+
+/* =========================================
+   SMALL TABLETS
+========================================= */
+
+@media (max-width: 800px) {
+
+    .place-order {
+        width: 90%;
+        gap: 25px;
+    }
+
+    .place-order-left {
+        max-width: 100%;
+    }
+
+    .place-order-left .title {
+        font-size: 23px;
+    }
+
+    .place-order-left .multi-fields {
+        gap: 10px;
+    }
+
+    .place-order-right {
+        max-width: 320px;
+    }
+
+    .place-order-right .cartitems-total {
+        padding: 20px;
+    }
+
+    .place-order-right .cartitems-total h1 {
+        font-size: 20px;
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+
+    .place-order {
+        flex-direction: column;
+        align-items: stretch;
+
+        width: calc(100% - 32px);
+
+        gap: 25px;
+
+        margin: 30px auto 50px;
+    }
+
+    .place-order-left {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .place-order-left .title {
+        font-size: 22px;
+        margin-bottom: 22px;
+        padding-bottom: 12px;
+    }
+
+    .place-order-left .multi-fields {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .place-order-left input,
+    .place-order-left .multi-fields input,
+    .place-order-left select,
+    .place-order-left .multi-fields select {
+        width: 100%;
+        height: 45px;
+        min-width: 0;
+
+        margin-bottom: 15px;
+
+        font-size: 13px;
+    }
+
+    .phone-input-container {
+        max-width: 100%;
+    }
+
+    .phone-input-container .form-control {
+        height: 45px !important;
+    }
+
+    .place-order-right {
+        width: 100%;
+        max-width: 100%;
+        flex: none;
+
+        margin: 0 0 30px;
+    }
+
+    .place-order-right .cartitems-total {
+        padding: 22px;
+    }
+
+    .place-order-right .cartitems-total h1 {
+        font-size: 21px;
+    }
+
+    .place-order-right .cartitems-total button {
+        height: 47px;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 380px) {
+
+    .place-order {
+        width: calc(100% - 24px);
+        margin-top: 22px;
+    }
+
+    .place-order-left .title {
+        font-size: 20px;
+    }
+
+    .place-order-left input,
+    .place-order-left select {
+        font-size: 12px;
+        padding-left: 11px;
+    }
+
+    .place-order-right .cartitems-total {
+        padding: 17px;
+    }
+
+    .place-order-right .cartitems-total-item {
+        font-size: 12px;
+    }
+
+    .place-order-right .cartitems-total-item h3 {
+        font-size: 15px;
+    }
 }

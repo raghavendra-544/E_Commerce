@@ -1,4 +1,5 @@
 const express = require("express");
+const axios = require("axios");
 const mongoose = require("mongoose");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
@@ -334,6 +335,58 @@ app.get('/allproducts', async (req, res) => {
     }
 });
 
+
+// ==========================================
+// FASHIONMART TEXT PRODUCT SEARCH API
+// ==========================================
+
+app.get("/search", async (req, res) => {
+    try {
+        const query = String(req.query.q || "").trim();
+
+        if (!query) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a product name or keyword."
+            });
+        }
+
+        if (query.length > 100) {
+            return res.status(400).json({
+                success: false,
+                message: "Search query is too long."
+            });
+        }
+
+        // Escape special regex characters entered by users
+        const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const searchRegex = new RegExp(escapedQuery, "i");
+
+        const products = await Product.find({
+            available: true,
+            $or: [
+                { name: searchRegex },
+                { category: searchRegex }
+            ]
+        }).sort({ date: -1 });
+
+        return res.status(200).json({
+            success: true,
+            query,
+            count: products.length,
+            products
+        });
+
+    } catch (error) {
+        console.error("Text Search Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to search products. Please try again."
+        });
+    }
+});
+
 // New Collections Endpoint
 app.get('/newcollections', async (req, res) => {
     try {
@@ -464,6 +517,57 @@ const Users = mongoose.model("Users", new mongoose.Schema({
     date: { type: Date, default: Date.now },
 }));
 
+
+// ==========================================
+// FASHIONMART AI RECOMMENDATION API
+// ==========================================
+
+app.get("/ai/recommendations", fetchUser, async (req, res) => {
+    try {
+        // Get logged-in user's MongoDB ID from JWT
+        const userId = req.user.id;
+
+        // Connect to Python FastAPI AI engine
+        const aiResponse = await axios.get(
+            `${process.env.AI_SERVICE_URL}/recommendations/${encodeURIComponent(userId)}`,
+            {
+                params: {
+                    limit: 10
+                },
+                timeout: 15000
+            }
+        );
+
+        const recommendations = aiResponse.data?.recommendations;
+
+        if (!Array.isArray(recommendations)) {
+            return res.status(502).json({
+                success: false,
+                message: "Invalid response from AI service"
+            });
+        }
+
+        // Send recommendations to React frontend
+        return res.status(200).json({
+            success: true,
+            userId,
+            count: recommendations.length,
+            recommendations
+        });
+
+    } catch (error) {
+        console.error(
+            "AI Recommendation Error:",
+            error.response?.data || error.message
+        );
+
+        return res.status(503).json({
+            success: false,
+            message: "AI recommendation service is temporarily unavailable"
+        });
+    }
+});
+
 // Order Schema
 const Order = mongoose.model("Order", new mongoose.Schema({
     orderId: { type: String, unique: true },
@@ -486,40 +590,178 @@ const Order = mongoose.model("Order", new mongoose.Schema({
 }));
 
 
-// Save order after payment verification (no middleware)
+// ==========================================
+// FASHIONMART PRODUCT ACTIVITY MODEL
+// ==========================================
+
+const ProductActivity = mongoose.model("ProductActivity", new mongoose.Schema({
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Users",
+        required: true,
+        index: true
+    },
+    productId: {
+        type: Number,
+        required: true,
+        index: true
+    },
+    event: {
+        type: String,
+        enum: ["view", "click", "add_to_cart", "purchase"],
+        required: true
+    },
+    sizeOrAge: {
+        type: String,
+        default: "N/A"
+    },
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+}));
+
+ProductActivity.schema.index({ userId: 1, createdAt: -1 });
+
+
+// ==========================================
+// PRODUCT VIEW AND CLICK TRACKING API
+// ==========================================
+
+app.post("/ai/activity", fetchUser, async (req, res) => {
+    try {
+        const { productId, event } = req.body;
+
+        const validEvents = ["view", "click"];
+
+        if (!Number.isInteger(Number(productId)) || Number(productId) <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product ID"
+            });
+        }
+
+        if (!validEvents.includes(event)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid activity event"
+            });
+        }
+
+        const product = await Product.findOne({
+            id: Number(productId),
+            available: true
+        });
+
+        if (!product) {
+            return res.status(404).json({
+                success: false,
+                message: "Product not found"
+            });
+        }
+
+        await ProductActivity.create({
+            userId: req.user.id,
+            productId: Number(productId),
+            event
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Product activity recorded"
+        });
+
+    } catch (error) {
+        console.error("Activity tracking error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not record product activity"
+        });
+    }
+});
+
+
+
+// Save order after payment verification
 app.post("/saveorder", async (req, res) => {
     try {
-        const { paymentId, deliveryInfo, totalCost, items, paymentDate } = req.body;
+        const {
+            paymentId,
+            deliveryInfo,
+            totalCost,
+            items,
+            paymentDate
+        } = req.body;
+
         console.log("Order Data to Save:", req.body);
 
+        // Verify user authentication
         const token = req.header("auth-token");
-        if (!token) return res.status(401).json({ error: "Access denied" });
+
+        if (!token) {
+            return res.status(401).json({
+                error: "Access denied"
+            });
+        }
 
         const data = jwt.verify(token, process.env.JWT_SECRET);
+
         const user = await Users.findById(data.id);
-        if (!user) return res.status(404).json({ error: "User not found" });
 
+        if (!user) {
+            return res.status(404).json({
+                error: "User not found"
+            });
+        }
+
+        // Check whether cart is empty
         if (!user.cartData || user.cartData.length === 0) {
-            return res.status(400).json({ error: "Cart is empty" });
+            return res.status(400).json({
+                error: "Cart is empty"
+            });
         }
 
-        const formattedItems = await Promise.all(items.map(async ({ itemId, quantity, sizeOrAge }) => {
-            const product = await Product.findOne({ id: Number(itemId) });
-            if (!product) {
-                console.error(`Product with ID ${itemId} not found`);
-                return null;
-            }
-            return {
-                itemId: Number(itemId),
-                quantity,
-                sizeOrAge: sizeOrAge || "N/A",
-            };
-        }));
-
-        if (formattedItems.includes(null)) {
-            return res.status(400).json({ error: "Invalid product in order" });
+        // Validate order items
+        if (!Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({
+                error: "Invalid order items"
+            });
         }
 
+        // Verify products and format order items
+        const formattedItems = await Promise.all(
+            items.map(async ({ itemId, quantity, sizeOrAge }) => {
+                const product = await Product.findOne({
+                    id: Number(itemId),
+                    available: true
+                });
+
+                if (!product) {
+                    console.error(`Product with ID ${itemId} not found`);
+                    return null;
+                }
+
+                return {
+                    itemId: Number(itemId),
+                    quantity: Number(quantity),
+                    sizeOrAge: sizeOrAge || "N/A"
+                };
+            })
+        );
+
+        if (
+            formattedItems.includes(null) ||
+            formattedItems.some(item =>
+                !Number.isInteger(item.quantity) || item.quantity < 1
+            )
+        ) {
+            return res.status(400).json({
+                error: "Invalid product or quantity in order"
+            });
+        }
+
+        // Create order
         const order = new Order({
             orderId: uuidv4(),
             userId: user._id,
@@ -527,21 +769,54 @@ app.post("/saveorder", async (req, res) => {
             paymentDate,
             deliveryInfo,
             totalCost,
-            items: formattedItems,
+            items: formattedItems
         });
 
+        // Save order to MongoDB
         await order.save();
 
+        // ==========================================
+        // RECORD PURCHASE ACTIVITY FOR AI
+        // ==========================================
+
+        try {
+            await ProductActivity.insertMany(
+                formattedItems.map(item => ({
+                    userId: user._id,
+                    productId: item.itemId,
+                    event: "purchase",
+                    sizeOrAge: item.sizeOrAge || "N/A"
+                }))
+            );
+
+            console.log("Purchase activity recorded successfully");
+
+        } catch (activityError) {
+            console.error(
+                "Purchase activity tracking error:",
+                activityError
+            );
+        }
+
+        // Clear user's cart after saving order
         user.cartData = [];
         await user.save();
 
-        res.json({ success: true, order });
+        return res.status(200).json({
+            success: true,
+            message: "Order saved successfully",
+            order
+        });
+
     } catch (error) {
         console.error("Error saving order:", error);
-        res.status(500).json({ error: "Database error", details: error.message });
+
+        return res.status(500).json({
+            error: "Database error",
+            details: error.message
+        });
     }
 });
-
 
 // Fetch user's orders without middleware
 app.get('/myorders', async (req, res) => {
@@ -644,37 +919,105 @@ app.post('/login', async (req, res) => {
     }
 });
 
-// Add item to cart
+
+ // Add item to cart with AI activity tracking
 app.post('/addtocart', fetchUser, async (req, res) => {
     const { itemId, sizeOrAge } = req.body;
     const userId = req.user.id;
 
     try {
-        const user = await Users.findById(userId);
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
+        // Validate item ID
+        const numericItemId = Number(itemId);
+
+        if (!Number.isInteger(numericItemId) || numericItemId <= 0) {
+            return res.status(400).json({
+                message: "Invalid product ID"
+            });
         }
 
-        // Find the cart item by itemId and sizeOrAge
+        // Find user
+        const user = await Users.findById(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        // Verify product exists and is available
+        const product = await Product.findOne({
+            id: numericItemId,
+            available: true
+        });
+
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found or unavailable"
+            });
+        }
+
+        // Ensure cartData exists
+        if (!Array.isArray(user.cartData)) {
+            user.cartData = [];
+        }
+
+        // Find cart item by product ID and size/age
         const cartItemIndex = user.cartData.findIndex(
-            (item) => item.itemId === itemId && item.sizeOrAge === sizeOrAge
+            (item) =>
+                Number(item.itemId) === numericItemId &&
+                item.sizeOrAge === (sizeOrAge || "N/A")
         );
 
         if (cartItemIndex !== -1) {
-            // Item exists, increment the quantity
+            // Item already exists: increment quantity
             user.cartData[cartItemIndex].quantity += 1;
         } else {
-            // Item doesn't exist, add it with quantity 1
-            user.cartData.push({ itemId, sizeOrAge, quantity: 1 });
+            // Add new item to cart
+            user.cartData.push({
+                itemId: numericItemId,
+                sizeOrAge: sizeOrAge || "N/A",
+                quantity: 1
+            });
         }
 
-        // Save the updated user data
+        // Save updated cart
         await user.save();
 
-        res.status(200).json({ message: "Item added to cart", cartData: user.cartData });
+        // ==========================================
+        // RECORD ADD-TO-CART ACTIVITY FOR AI
+        // ==========================================
+
+        try {
+            await ProductActivity.create({
+                userId: user._id,
+                productId: numericItemId,
+                event: "add_to_cart",
+                sizeOrAge: sizeOrAge || "N/A"
+            });
+
+            console.log("Add-to-cart activity recorded:", numericItemId);
+
+        } catch (activityError) {
+            // Activity failure should not affect cart functionality
+            console.error(
+                "Cart activity tracking error:",
+                activityError
+            );
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Item added to cart",
+            cartData: user.cartData
+        });
+
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Server error" });
+        console.error("Add to cart error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Server error"
+        });
     }
 });
 

@@ -1,0 +1,90 @@
+
+.recommended-products {
+    width: 90%;
+    margin: 50px auto;
+}
+
+.recommended-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.recommended-heading h2 {
+    color: #171717;
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.recommended-heading p {
+    color: #777;
+    font-size: 15px;
+    margin: 0;
+}
+
+.ai-label {
+    background: #171717;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.recommended-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 30px 20px;
+}
+
+.recommendation-message {
+    color: #777;
+    font-size: 15px;
+    margin: 20px 0;
+}
+
+.recommended-products button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 4px;
+    background: #171717;
+    color: white;
+    cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+    .recommended-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .recommended-products {
+        width: 92%;
+        margin: 35px auto;
+    }
+
+    .recommended-heading h2 {
+        font-size: 24px;
+    }
+
+    .recommended-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 12px;
+    }
+}
+
+@media (max-width: 400px) {
+    .recommended-heading h2 {
+        font-size: 21px;
+    }
+
+    .recommended-heading p {
+        font-size: 13px;
+    }
+}
