@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pymongo[srv]
+python-dotenv
+pydantic
+numpy
+pandas
+scikit-learn
+pillow
+python-multipart
+httpx
+torch
+transformers
+requests
