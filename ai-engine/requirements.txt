@@ -1,3 +1,4 @@
+google-genai
 fastapi
 uvicorn[standard]
 pymongo[srv]
@@ -9,6 +10,5 @@ scikit-learn
 pillow
 python-multipart
 httpx
-torch
 transformers
 requests

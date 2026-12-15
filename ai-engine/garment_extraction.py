@@ -1,13 +1,9 @@
 
 import os
-import numpy as np
-import torch
+from functools import lru_cache
 
 from PIL import Image, ImageFilter
-from transformers import (
-    SegformerImageProcessor,
-    SegformerForSemanticSegmentation
-)
+
 
 # ==========================================
 # CONFIGURATION
@@ -17,26 +13,6 @@ MODEL_NAME = "mattmdjaga/segformer_b2_clothes"
 
 INPUT_DIR = "test_images"
 OUTPUT_DIR = "tryon_output"
-
-DEVICE = torch.device(
-    "cuda" if torch.cuda.is_available() else "cpu"
-)
-
-print("Loading garment segmentation model...")
-print("Device:", DEVICE)
-
-processor = SegformerImageProcessor.from_pretrained(
-    MODEL_NAME
-)
-
-model = SegformerForSemanticSegmentation.from_pretrained(
-    MODEL_NAME
-)
-
-model.to(DEVICE)
-model.eval()
-
-print("Garment segmentation model loaded successfully.")
 
 
 # ==========================================
@@ -62,6 +38,43 @@ def normalize_label(label):
 
 
 # ==========================================
+# LAZY MODEL LOADING
+# ==========================================
+
+@lru_cache(maxsize=1)
+def load_segmentation_model():
+
+    import torch
+
+    from transformers import (
+        SegformerImageProcessor,
+        SegformerForSemanticSegmentation
+    )
+
+    device = torch.device(
+        "cuda" if torch.cuda.is_available() else "cpu"
+    )
+
+    print("Loading garment segmentation model...")
+    print("Device:", device)
+
+    processor = SegformerImageProcessor.from_pretrained(
+        MODEL_NAME
+    )
+
+    model = SegformerForSemanticSegmentation.from_pretrained(
+        MODEL_NAME
+    )
+
+    model.to(device)
+    model.eval()
+
+    print("Garment segmentation model loaded successfully.")
+
+    return processor, model, device
+
+
+# ==========================================
 # CORE GARMENT EXTRACTION
 # ==========================================
 
@@ -72,6 +85,11 @@ def extract_garment_from_image(
 
     if not isinstance(image, Image.Image):
         raise ValueError("Input must be a valid PIL image.")
+
+    import numpy as np
+    import torch
+
+    processor, model, device = load_segmentation_model()
 
     print("\nExtracting garment from uploaded image...")
 
@@ -86,7 +104,7 @@ def extract_garment_from_image(
     )
 
     inputs = {
-        key: value.to(DEVICE)
+        key: value.to(device)
         for key, value in inputs.items()
     }
 

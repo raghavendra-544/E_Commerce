@@ -1,14 +1,13 @@
 
 import io
 import pickle
+import threading
+
 from pathlib import Path
 
 import requests
-import torch
-import torch.nn.functional as F
 
 from PIL import Image
-from transformers import CLIPModel, CLIPProcessor
 
 from database.mongodb import products_collection
 
@@ -21,30 +20,55 @@ MODEL_NAME = "openai/clip-vit-base-patch32"
 
 CACHE_FILE = Path(__file__).parent / "product_embeddings.pkl"
 
-DEVICE = torch.device("cpu")
+DEVICE = "cpu"
 
 model = None
 processor = None
 
+_model_lock = threading.Lock()
+
 
 # ==========================================
-# LOAD CLIP MODEL
+# LOAD CLIP MODEL LAZILY
 # ==========================================
 
 def load_clip_model():
+
     global model, processor
 
     if model is None:
-        print("Loading FashionMart CLIP model...")
 
-        processor = CLIPProcessor.from_pretrained(MODEL_NAME)
+        with _model_lock:
 
-        model = CLIPModel.from_pretrained(MODEL_NAME)
+            # Check again after acquiring the lock.
+            if model is None:
 
-        model.to(DEVICE)
-        model.eval()
+                import torch
 
-        print("CLIP model loaded successfully.")
+                from transformers import (
+                    CLIPModel,
+                    CLIPProcessor
+                )
+
+                print("Loading FashionMart CLIP model...")
+
+                processor = CLIPProcessor.from_pretrained(
+                    MODEL_NAME
+                )
+
+                loaded_model = CLIPModel.from_pretrained(
+                    MODEL_NAME
+                )
+
+                loaded_model.to(
+                    torch.device(DEVICE)
+                )
+
+                loaded_model.eval()
+
+                model = loaded_model
+
+                print("CLIP model loaded successfully.")
 
     return model, processor
 
@@ -54,6 +78,9 @@ def load_clip_model():
 # ==========================================
 
 def generate_image_embedding(image):
+
+    import torch
+    import torch.nn.functional as F
 
     clip_model, clip_processor = load_clip_model()
 
@@ -65,7 +92,7 @@ def generate_image_embedding(image):
     )
 
     inputs = {
-        key: value.to(DEVICE)
+        key: value.to(torch.device(DEVICE))
         for key, value in inputs.items()
     }
 
@@ -79,7 +106,11 @@ def generate_image_embedding(image):
             vision_output.pooler_output
         )
 
-        features = F.normalize(features, p=2, dim=-1)
+        features = F.normalize(
+            features,
+            p=2,
+            dim=-1
+        )
 
     return features.squeeze(0).cpu()
 
@@ -222,6 +253,9 @@ def load_visual_index():
 # ==========================================
 
 def search_similar_products(uploaded_image, limit=10):
+
+    import torch
+    import torch.nn.functional as F
 
     products = load_visual_index()
 
