@@ -2,9 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './AIChatbot.css';
-
-const AI_API_URL =
-    process.env.REACT_APP_AI_API_URL || 'http://127.0.0.1:8000';
+import AI_API_URL from '../aiConfig';
 
 const AIChatbot = () => {
 

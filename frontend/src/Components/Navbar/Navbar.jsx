@@ -9,10 +9,9 @@ import user_icon from '../Assets/user_1.png';
 
 import { Link, useNavigate } from 'react-router-dom';
 import { ShopContext } from '../../Context/ShopContext';
-
-const AI_API_URL = 'http://127.0.0.1:8000';
+import AI_API_URL from '../aiConfig';
 const BACKEND_URL =
-    process.env.REACT_APP_BACKEND_URL || 'https://e-commerce-backend-rp1b.onrender.com';
+    process.env.REACT_APP_BACKEND_URL ;
 
 const Navbar = () => {
     const navigate = useNavigate();

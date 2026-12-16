@@ -8,12 +8,13 @@ import {
 } from '@mediapipe/tasks-vision';
 
 import './VirtualTryOn.css';
+import AI_API_URL from '../aiConfig';
 
 // ==========================================
 // CONFIGURATION
 // ==========================================
 
-const API_URL = 'http://127.0.0.1:8000';
+
 
 const WASM_URL =
     'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm';
@@ -90,7 +91,7 @@ const CameraView = () => {
 
                 // Send selected product image to FastAPI.
                 const response = await fetch(
-                    `${API_URL}/virtual-tryon/extract`,
+                    `${AI_API_URL}/virtual-tryon/extract`,
                     {
                         method: 'POST',
 
